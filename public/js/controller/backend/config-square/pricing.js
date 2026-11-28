@@ -1,5 +1,24 @@
 (function() {
 
+    var pricingMessages = window.pricingMessages || {
+        "invalidDate": "Note: The date \"%s\" is invalid - Format: %s",
+        "invalidTime": "Note: The time \"%s\" is invalid - Format: %s",
+        "invalidPrice": "Note: The price \"%s\" is invalid - Format: %s",
+        "invalidTimeBlock": "Note: The minutes value \"%s\" is invalid",
+        "dateExample": "24.12.2014"
+    };
+
+    function pricingMessage(key)
+    {
+        var message = pricingMessages[key];
+
+        for (var i = 1; i < arguments.length; i++) {
+            message = message.replace("%s", arguments[i]);
+        }
+
+        return message;
+    }
+
     $(document).ready(function() {
 
         $("#pricing-table").on("click", ".pricing-date-range-new", function(event) {
@@ -90,15 +109,15 @@
                 var timeBlock = pricing.find("input.timeblockpicker").val();
 
                 // Check date
-                if (! dateStart.match(/^(0[1-9]|[1-2][0-9]|3[0-1])\.(0[1-9]|1[0-2])\.[0-9]{4}$/)) {
-                    window.alert("Hinweis: Das Datum \"" + dateStart + "\" ist ungültig - Format: 24.12.2014");
+                if (! dateStart.match(/^(0[1-9]|[1-2][0-9]|3[0-1])[.\/-](0[1-9]|1[0-2])[.\/-][0-9]{4}$/)) {
+                    window.alert(pricingMessage("invalidDate", dateStart, pricingMessages.dateExample));
 
                     event.preventDefault();
                     return;
                 }
 
-                if (! dateEnd.match(/^(0[1-9]|[1-2][0-9]|3[0-1])\.(0[1-9]|1[0-2])\.[0-9]{4}$/)) {
-                    window.alert("Hinweis: Das Datum \"" + dateEnd + "\" ist ungültig - Format: 24.12.2014");
+                if (! dateEnd.match(/^(0[1-9]|[1-2][0-9]|3[0-1])[.\/-](0[1-9]|1[0-2])[.\/-][0-9]{4}$/)) {
+                    window.alert(pricingMessage("invalidDate", dateEnd, pricingMessages.dateExample));
 
                     event.preventDefault();
                     return;
@@ -109,7 +128,7 @@
                 }
 
                 if (! timeStart.match(/^[0-9]{0,1}[0-9]:[0-9][0-9]$/)) {
-                    window.alert("Hinweis: Die Uhrzeit \"" + timeStart + "\" ist ungültig - Format: 23:15");
+                    window.alert(pricingMessage("invalidTime", timeStart, "23:15"));
 
                     event.preventDefault();
                     return;
@@ -120,7 +139,7 @@
                 }
 
                 if (! timeEnd.match(/^[0-9]{0,1}[0-9]:[0-9][0-9]$/)) {
-                    window.alert("Hinweis: Die Uhrzeit \"" + timeEnd + "\" ist ungültig - Format: 23:15");
+                    window.alert(pricingMessage("invalidTime", timeEnd, "23:15"));
 
                     event.preventDefault();
                     return;
@@ -131,14 +150,14 @@
                 }
 
                 if (! price.match(/^[0-9]+,[0-9][0-9]$/)) {
-                    window.alert("Hinweis: Der Preis \"" + price + "\" ist ungültig - Format: 19,95");
+                    window.alert(pricingMessage("invalidPrice", price, "19,95"));
 
                     event.preventDefault();
                     return;
                 }
 
                 if (! timeBlock.match(/^[1-9][0-9]*$/)) {
-                    window.alert("Hinweis: Die Minutenangabe \"" + timeBlock + "\" ist ungültig");
+                    window.alert(pricingMessage("invalidTimeBlock", timeBlock));
 
                     event.preventDefault();
                     return;

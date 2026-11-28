@@ -130,13 +130,32 @@ class EditForm extends Form
         ));
 
         $this->add(array(
+            'name' => 'cf-name-format',
+            'type' => 'Select',
+            'attributes' => array(
+                'id' => 'cf-name-format',
+                'style' => 'width: 270px',
+            ),
+            'options' => array(
+                'label' => 'Name format',
+                'value_options' => array(
+                    'full' => 'Full name',
+                    'firstname' => 'First name and initial of last name',
+                    'initials' => 'Initials only',
+                    'address' => 'Address (e.g. tower and apartment)',
+                ),
+                'notes' => 'How should names be shown to other users? Administrators always see the full name.<br>To hide names completely, set the visibility of names to "None".',
+            ),
+        ));
+
+        $this->add(array(
             'name' => 'cf-allow-notes',
             'type' => 'Checkbox',
             'attributes' => array(
                 'id' => 'cf-allow-notes',
             ),
             'options' => array(
-                'label' => 'Erlaube optionale Anmerkungen bei der Buchung',
+                'label' => 'Allow optional notes when booking',
             ),
         ));
 
@@ -237,9 +256,9 @@ class EditForm extends Form
                 'style' => 'width: 80px;',
             ),
             'options' => array(
-                'label' => 'Buchungsvorlauf',
-                'notes' => 'Auf 0 setzen, um den nächsten freien Zeitblock buchen zu dürfen',
-                'postfix' => 'Minuten',
+                'label' => 'Minimum notice',
+                'notes' => 'Set to 0 to allow booking the next free time block',
+                'postfix' => 'Minutes',
             ),
         ));
 
@@ -266,8 +285,8 @@ class EditForm extends Form
             ),
             'options' => array(
                 'label' => 'Limit bookings',
-                'notes' => 'Auf 0 setzen, um die Einstellung aus "Verhalten" zu übernehmen;<br />kann pro Benutzer überschrieben werden',
-                'postfix' => 'gleichzeitige Buchung(en) pro Benutzer',
+                'notes' => 'Set to 0 to use the setting from "Behaviour";<br />can be overridden per user',
+                'postfix' => 'concurrent booking(s) per user',
             ),
         ));
 
@@ -371,6 +390,9 @@ class EditForm extends Form
                 'required' => false,
             ),
             'cf-name-visibility' => array(
+                'required' => false,
+            ),
+            'cf-name-format' => array(
                 'required' => false,
             ),
             'cf-time-start' => array(

@@ -29,9 +29,9 @@ class OccupiedForVisitors extends AbstractHelper
             $booking = $reservation->needExtra('booking');
 
             if ($square->getMeta('public_names', 'false') == 'true') {
-                $cellLabel = $booking->getMeta('custom-name') ?: $booking->needExtra('user')->need('alias');
+                $cellLabel = $booking->getMeta('custom-name') ?: $view->calendarBookingName($booking, $square);
             } else if ($square->getMeta('private_names', 'false') == 'true' && $user) {
-                $cellLabel = $booking->getMeta('custom-name') ?: $booking->needExtra('user')->need('alias');
+                $cellLabel = $booking->getMeta('custom-name') ?: $view->calendarBookingName($booking, $square);
             } else {
                 $cellLabel = null;
             }

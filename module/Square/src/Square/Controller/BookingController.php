@@ -141,7 +141,7 @@ class BookingController extends AbstractActionController
 
             foreach ($playerNames as $playerName) {
                 if (strlen(trim($playerName['value'])) < 5 || ! str_contains(trim($playerName['value']), ' ')) {
-                    throw new RuntimeException('Die <b>vollständigen Vor- und Nachnamen</b> der anderen Spieler sind erforderlich');
+                    throw new RuntimeException($this->t('The <b>full first and last names</b> of the other players are required'));
                 }
             }
         } else {
@@ -198,7 +198,7 @@ class BookingController extends AbstractActionController
                 }
 
                 if ($square->get('allow_notes')) {
-                    $userNotes = "Anmerkungen des Benutzers:\n" . $this->params()->fromPost('bf-user-notes');
+                    $userNotes = $this->t('User notes:') . "\n" . $this->params()->fromPost('bf-user-notes');
                 } else {
                     $userNotes = '';
                 }
