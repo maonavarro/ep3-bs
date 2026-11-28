@@ -84,7 +84,8 @@ class MongoDB implements SaveHandlerInterface
      * @param string $name
      * @return bool
      */
-    #[ReturnTypeWillChange] #[ReturnTypeWillChange] #[ReturnTypeWillChange] #[ReturnTypeWillChange] public function open($savePath, $name)
+    #[\ReturnTypeWillChange]
+    public function open($savePath, $name)
     {
         // Note: session save path is not used
         $this->sessionName = $name;
@@ -108,7 +109,8 @@ class MongoDB implements SaveHandlerInterface
      *
      * @return bool
      */
-    #[ReturnTypeWillChange] #[ReturnTypeWillChange] #[ReturnTypeWillChange] #[ReturnTypeWillChange] public function close()
+    #[\ReturnTypeWillChange]
+    public function close()
     {
         return true;
     }
@@ -119,7 +121,8 @@ class MongoDB implements SaveHandlerInterface
      * @param string $id
      * @return string
      */
-    #[ReturnTypeWillChange] #[ReturnTypeWillChange] #[ReturnTypeWillChange] #[ReturnTypeWillChange] public function read($id)
+    #[\ReturnTypeWillChange]
+    public function read($id)
     {
         $session = $this->mongoCollection->findOne([
             '_id' => $id,
@@ -151,7 +154,8 @@ class MongoDB implements SaveHandlerInterface
      * @param string $data
      * @return bool
      */
-    #[ReturnTypeWillChange] #[ReturnTypeWillChange] #[ReturnTypeWillChange] #[ReturnTypeWillChange] public function write($id, $data)
+    #[\ReturnTypeWillChange]
+    public function write($id, $data)
     {
         $saveOptions = array_replace(
             $this->options->getSaveOptions(),
@@ -188,7 +192,8 @@ class MongoDB implements SaveHandlerInterface
      * @param string $id
      * @return bool
      */
-    #[ReturnTypeWillChange] #[ReturnTypeWillChange] #[ReturnTypeWillChange] #[ReturnTypeWillChange] public function destroy($id)
+    #[\ReturnTypeWillChange]
+    public function destroy($id)
     {
         $result = $this->mongoCollection->deleteOne(
             [
@@ -214,7 +219,8 @@ class MongoDB implements SaveHandlerInterface
      * @param int $maxlifetime
      * @return bool
      */
-    #[ReturnTypeWillChange] #[ReturnTypeWillChange] #[ReturnTypeWillChange] #[ReturnTypeWillChange] public function gc($maxlifetime)
+    #[\ReturnTypeWillChange]
+    public function gc($maxlifetime)
     {
         /* Note: unlike DbTableGateway, we do not use the lifetime field in
          * each document. Doing so would require a $where query to work with the
