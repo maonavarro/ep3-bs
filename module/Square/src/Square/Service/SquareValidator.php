@@ -135,7 +135,7 @@ class SquareValidator extends AbstractService
         if ($square->get('min_range_book')) {
             if ($timeStart < $dateMin) {
                 if (! ($this->user && $this->user->can('calendar.create-single-bookings, calendar.create-subscription-bookings'))) {
-                    throw new RuntimeException('Dieses Datum ist zu kurzfristig');
+                    throw new RuntimeException($this->t('The passed date is too soon'));
                 }
             }
         }
@@ -342,7 +342,7 @@ class SquareValidator extends AbstractService
 
                 if ($activeBookingsCount >= $maxActiveBookings) {
                     $bookable = false;
-                    $notBookableReason = 'Sie können derzeit nur <b>' . $maxActiveBookings . ' aktive Buchung/en</b> gleichzeitig offen haben.';
+                    $notBookableReason = sprintf($this->t('You can currently only have <b>%s active booking(s)</b> at the same time.'), $maxActiveBookings);
                 }
             }
         }

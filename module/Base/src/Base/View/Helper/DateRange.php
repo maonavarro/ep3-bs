@@ -2,6 +2,7 @@
 
 namespace Base\View\Helper;
 
+use Base\I18n\LocaleFormat;
 use DateTime;
 use IntlDateFormatter;
 use Zend\View\Helper\AbstractHelper;
@@ -24,11 +25,7 @@ class DateRange extends AbstractHelper
             $formatStart = $view->dateFormat($dateTimeStart, IntlDateFormatter::MEDIUM, IntlDateFormatter::SHORT);
             $formatEnd = $view->dateFormat($dateTimeEnd, IntlDateFormatter::MEDIUM, IntlDateFormatter::SHORT);
 
-            $locale = $view->config('i18n.locale');
-
-            if ($locale == 'de_DE' || $locale == 'de-DE') {
-                $formatEnd .= ' Uhr';
-            }
+            $formatEnd .= LocaleFormat::getTimePostfix($view->config('i18n.locale'));
 
             return sprintf($view->t('%s to %s'), $formatStart, $formatEnd);
         }

@@ -229,7 +229,7 @@ return [
     'Sets how many days are displayed in the calendar' => 'Szabályozza, hogy hány nap látszódik a naptárban',
 
     'Hide these days' => 'Az alábbi napok elrejtése',
-    'Day names (like Sunday) or concrete dates (like 2016-08-16];<br>Separated by line breaks or commas;<br>Force concrete dates to be shown by adding a plus (like +2016-08-30)'
+    'Day names (like Sunday) or concrete dates (like 2016-08-16);<br>Separated by line breaks or commas;<br>Force concrete dates to be shown by adding a plus (like +2016-08-30)'
         => 'Nap nevek (pl. Vasárnap) vagy konkrét dátum (pl. 2016-08-16];<br>Új sorral vagy pontosvesszővel elválasztva;<br>Konkrét dátum megjelenítésének a kikényszerítéséhez plusz jelet kell megadni (pl. +2016-08-30)',
 
     'Your name' => 'Az ön neve',

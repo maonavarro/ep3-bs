@@ -29,19 +29,21 @@ return [
     ],
     'i18n' => [
         'choice' => [
+            'es-CO' => 'Español',
             'en-US' => 'English',
-            'de-DE' => 'Deutsch',
 
             // More possible languages:
+            // 'de-DE' => 'Deutsch',
             // 'fr-FR' => 'Français',
             // 'hu-HU' => 'Magyar',
         ],
 
-        'currency' => 'EUR',
+        // Currency as ISO 4217 code, e.g. 'COP' (Colombian peso, shown without decimals) or 'EUR'
+        'currency' => 'COP',
 
         // The language is usually detected from the user's web browser.
         // If it cannot be detected automatically and there is no cookie from a manual language selection,
         // the following locale will be used as the default "fallback":
-        'locale' => 'de-DE',
+        'locale' => 'es-CO',
     ],
 ];

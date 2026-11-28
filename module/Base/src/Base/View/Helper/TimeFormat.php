@@ -2,6 +2,7 @@
 
 namespace Base\View\Helper;
 
+use Base\I18n\LocaleFormat;
 use DateTime;
 use IntlDateFormatter;
 use RuntimeException;
@@ -61,11 +62,7 @@ class TimeFormat extends AbstractHelper
         }
 
         if ($postfix) {
-            $locale = $view->config('i18n.locale');
-
-            if ($locale == 'de_DE' || $locale == 'de-DE') {
-                $format .= ' Uhr';
-            }
+            $format .= LocaleFormat::getTimePostfix($view->config('i18n.locale'));
         }
 
         return $format;

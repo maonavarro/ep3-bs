@@ -41,6 +41,8 @@ $this->headScript()->appendFile($this->basePath('js/controller/backend/config-sq
     <script type="text/javascript">
         <?php
 
+        $numericDateFormat = \Base\I18n\LocaleFormat::getNumericDateFormat($this->config('i18n.locale'));
+
         $jsRules = array();
 
         foreach ($this->squaresPricingRules as $pricingRule) {
@@ -48,7 +50,7 @@ $this->headScript()->appendFile($this->basePath('js/controller/backend/config-sq
 
             foreach ($pricingRule as $key => $value) {
                 if ($key == 'date_start' || $key == 'date_end') {
-                    $value = implode('.', array_reverse(explode('-', $value)));
+                    $value = (new \DateTime($value))->format($numericDateFormat);
                 }
 
                 $jsRule[] = '"' . $value . '"';
@@ -60,6 +62,14 @@ $this->headScript()->appendFile($this->basePath('js/controller/backend/config-sq
         ?>
 
         var pricingRules = [ <?= implode(', ', $jsRules) ?> ];
+
+        var pricingMessages = <?= json_encode(array(
+            'invalidDate' => $this->t('Note: The date "%s" is invalid - Format: %s'),
+            'invalidTime' => $this->t('Note: The time "%s" is invalid - Format: %s'),
+            'invalidPrice' => $this->t('Note: The price "%s" is invalid - Format: %s'),
+            'invalidTimeBlock' => $this->t('Note: The minutes value "%s" is invalid'),
+            'dateExample' => (new \DateTime('2014-12-24'))->format($numericDateFormat),
+        ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?>;
     </script>
 
     <div id="pricing-table-template">

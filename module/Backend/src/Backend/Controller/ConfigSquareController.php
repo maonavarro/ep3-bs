@@ -249,8 +249,8 @@ class ConfigSquareController extends AbstractActionController
                         }
 
                         // Transform dates
-                        $rule[2] = implode('-', array_reverse(explode('.', $rule[2])));
-                        $rule[3] = implode('-', array_reverse(explode('.', $rule[3])));
+                        $rule[2] = implode('-', array_reverse(preg_split('/[.\/-]/', $rule[2])));
+                        $rule[3] = implode('-', array_reverse(preg_split('/[.\/-]/', $rule[3])));
 
                         // Transform price to cents by removing the comma
                         $rule[8] = str_replace(',', '', $rule[8]);
