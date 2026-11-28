@@ -25,7 +25,7 @@
                 <div id="label-service"><?= $this->option('service.name.full') ?></div>
 
                 <?php if ($this->option('service.branding', 'true') == 'true'): ?>
-                    <div id="branding">&raquo; <?= sprintf($this->t('Powered by %s'), '<a href="' . $this->option('service.branding.website') .'" target="_blank">' . $this->option('service.branding.name') . '</a>') ?></div>
+                    <div id="branding">&raquo; <?= sprintf($this->t('Powered by %s'), '<a href="' . $this->externalUrl($this->option('service.branding.website')) .'" target="_blank">' . $this->option('service.branding.name') . '</a>') ?></div>
                 <?php else: ?>
                     <style> #label-client { margin-top: 15px; } </style>
                 <?php endif; ?>
@@ -38,7 +38,7 @@
                     <p>
                         <span class="light-gray"><?= $this->t('Do your like our service?') ?></span><br>
                         <span class="large-text">
-                            <a href="<?= $this->option('client.website.contact') ?>" target="_blank" class="unlined white">
+                            <a href="<?= $this->externalUrl($this->option('client.website.contact')) ?>" target="_blank" class="unlined white">
                                 <?= $this->t('Contact & Feedback') ?>
                             </a>
                         </span>
@@ -49,7 +49,7 @@
                     <p>
                         <span class="light-gray"><?= $this->t('Our website') ?></span><br>
                         <span class="large-text">
-                            <a href="<?= $this->option('client.website') ?>" target="_blank" class="unlined white">
+                            <a href="<?= $this->externalUrl($this->option('client.website')) ?>" target="_blank" class="unlined white">
                                 <?= $this->shortUrl($this->option('client.website')) ?>
                             </a>
                         </span>
@@ -96,9 +96,9 @@
 
         <div id="footer">
             <div class="centered-text">
-                <span class="no-wrap">&copy; <?= date('Y') ?> <a href="<?= $this->option('client.website') ?>"><?= $this->option('client.name.full') ?></a></span>
-                (<a href="<?= $this->option('client.website.imprint') ?>"><?= $this->t('Imprint') ?></a><?php if ($this->option('client.website.privacy')): ?> &ndash; <a href="<?= $this->option('client.website.privacy') ?>"><?= $this->t('Privacy') ?></a><?php endif; ?>)
-                <span class="no-wrap">&amp; <a href="<?= $this->option('service.branding.website') ?>"><?= $this->option('service.branding.name') ?></a> (<?= $this->t('Software') ?>)</span>
+                <span class="no-wrap">&copy; <?= date('Y') ?> <a href="<?= $this->externalUrl($this->option('client.website')) ?>"><?= $this->option('client.name.full') ?></a></span>
+                (<a href="<?= $this->externalUrl($this->option('client.website.imprint')) ?>"><?= $this->t('Imprint') ?></a><?php if ($this->option('client.website.privacy')): ?> &ndash; <a href="<?= $this->externalUrl($this->option('client.website.privacy')) ?>"><?= $this->t('Privacy') ?></a><?php endif; ?>)
+                <span class="no-wrap">&amp; <a href="<?= $this->externalUrl($this->option('service.branding.website')) ?>"><?= $this->option('service.branding.name') ?></a> (<?= $this->t('Software') ?>)</span>
             </div>
         </div>
 

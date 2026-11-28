@@ -34,6 +34,7 @@ return array(
 
     'view_helpers' => array(
         'invokables' => array(
+            'CalendarBookingName' => 'Calendar\View\Helper\BookingName',
             'CalendarCell' => 'Calendar\View\Helper\Cell\Cell',
             'CalendarCellLink' => 'Calendar\View\Helper\Cell\CellLink',
             'CalendarCellLogic' => 'Calendar\View\Helper\Cell\CellLogic',

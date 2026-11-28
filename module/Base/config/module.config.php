@@ -76,6 +76,7 @@ return array(
             /* Layout */
 
             'HeaderAttributes' => 'Base\View\Helper\Layout\HeaderAttributes',
+            'ExternalUrl' => 'Base\View\Helper\Layout\ExternalUrl',
             'ShortUrl' => 'Base\View\Helper\Layout\ShortUrl',
         ),
 

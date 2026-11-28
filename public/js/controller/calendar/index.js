@@ -247,7 +247,29 @@
         var calendarDateCols = $(".calendar-date-col:visible");
 
         if (calendarWidth && calendarLegendColWidth && calendarDateCols.length) {
-            calendarDateCols.width( Math.floor((calendarWidth - calendarLegendColWidth) / calendarDateCols.length) );
+            var calendarDateColWidth = Math.floor((calendarWidth - calendarLegendColWidth) / calendarDateCols.length);
+
+            /* On small screens, keep the cells readable and let the calendar scroll sideways */
+
+            var calendarTable = $("#calendar .calendar-table");
+
+            if ($(window).width() <= 768) {
+                var cellsPerDay = calendarDateCols.first().find(".calendar-core-row:first > td").length;
+
+                if (cellsPerDay) {
+                    calendarDateColWidth = Math.max(calendarDateColWidth, cellsPerDay * 60);
+                }
+
+                /* Fixed layout keeps every day equally wide, so the rows of all days line up */
+                calendarTable.css({
+                    "table-layout": "fixed",
+                    "width": calendarLegendColWidth + calendarDateCols.length * calendarDateColWidth
+                });
+            } else {
+                calendarTable.css({ "table-layout": "", "width": "" });
+            }
+
+            calendarDateCols.width(calendarDateColWidth);
         }
     }
 
