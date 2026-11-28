@@ -17,6 +17,21 @@ If you haven't made any changes to the core files, your configuration, customiza
 after the update.
 
 
+## Security update (unreleased)
+
+- Replace the `module/` directory
+- Replace the `public/js/jquery/`, `public/js/jquery-ui/` and `public/js/tinymce/` directories
+- Replace the `public/css/jquery-ui/` directory
+- Optionally add a `security.secret` to your `config/autoload/local.php` (see `local.php.dist`)
+
+Notes:
+
+- Existing passwords keep working. They are upgraded to the stronger hash automatically on the next login.
+- All POST forms and confirmation links are now CSRF protected. Custom forms in `modulex/` get the token
+  injected automatically, custom confirmation links using `?confirmed=true` need a `csrf_token` parameter
+  (`$this->csrfToken()` view helper).
+
+
 ## Update from 1.9.0 to `1.9.1`
 
 - Replace the `data/res/i18n` directory

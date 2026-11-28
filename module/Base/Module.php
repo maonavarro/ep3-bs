@@ -2,10 +2,12 @@
 
 namespace Base;
 
+use Base\Listener\CsrfListener;
 use Zend\EventManager\EventInterface;
 use Zend\ModuleManager\Feature\AutoloaderProviderInterface;
 use Zend\ModuleManager\Feature\BootstrapListenerInterface;
 use Zend\ModuleManager\Feature\ConfigProviderInterface;
+use Zend\Mvc\MvcEvent;
 use Zend\Validator\AbstractValidator;
 
 class Module implements AutoloaderProviderInterface, BootstrapListenerInterface, ConfigProviderInterface
@@ -43,6 +45,15 @@ class Module implements AutoloaderProviderInterface, BootstrapListenerInterface,
 
         $translator = $serviceManager->get('Translator');
         AbstractValidator::setDefaultTranslator($translator);
+
+        /* Application wide CSRF protection */
+
+        $csrfListener = new CsrfListener($serviceManager);
+
+        $eventManager = $e->getApplication()->getEventManager();
+        $eventManager->getSharedManager()->attach('Zend\Mvc\Controller\AbstractController',
+            MvcEvent::EVENT_DISPATCH, array($csrfListener, 'onDispatch'), 100);
+        $eventManager->attach(MvcEvent::EVENT_FINISH, array($csrfListener, 'onFinish'), 100);
     }
 
     public function getConfig()

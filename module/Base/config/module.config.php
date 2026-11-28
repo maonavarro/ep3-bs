@@ -32,6 +32,7 @@ return array(
 
             'Base\Service\MailService' => 'Base\Service\MailServiceFactory',
             'Base\Service\MailTransportService' => 'Base\Service\MailTransportServiceFactory',
+            'Base\Service\SecurityService' => 'Base\Service\SecurityServiceFactory',
 
             'MvcTranslator' => 'Base\I18n\Translator\TranslatorFactory',
 
@@ -82,6 +83,7 @@ return array(
         'factories' => array(
             'Config' => 'Base\View\Helper\ConfigFactory',
 
+            'CsrfToken' => 'Base\View\Helper\CsrfTokenFactory',
             'CurrencyFormat' => 'Base\View\Helper\CurrencyFormatFactory',
             'DateFormat' => 'Base\View\Helper\DateFormatFactory',
             'NumberFormat' => 'Base\View\Helper\NumberFormatFactory',

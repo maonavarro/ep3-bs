@@ -5,7 +5,7 @@ return [
     'This %s is already occupied' => 'Dieser %s ist bereits belegt',
     '%sNote:%s Please read and accept the "%s".' => '%sHinweis:%s Bitte lesen und akzeptieren Sie die "%s".',
     '%sNote:%s Please read and accept our rules and notes.' => '%sHinweis:%s Bitte lesen und akzeptieren Sie unsere Regeln und Hinweise.',
-    '%We are sorry:%s This did not work somehow. Please try again.'
+    '%sWe are sorry:%s This did not work somehow. Please try again.'
         => '%sEntschuldigung:%s Das hat irgendwie nicht funktioniert. Bitte versuchen Sie es erneut.',
     '%sCongratulations:%s Your %s has been booked!' => '%sHerzlichen Glückwunsch:%s Ihr %s wurde für Sie gebucht.',
 

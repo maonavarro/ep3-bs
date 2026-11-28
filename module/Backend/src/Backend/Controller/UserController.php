@@ -5,7 +5,7 @@ namespace Backend\Controller;
 use User\Entity\User;
 use User\Manager\UserManager;
 use User\Table\UserTable;
-use Zend\Crypt\Password\Bcrypt;
+use Base\Crypt\Password;
 use Zend\Db\Adapter\Adapter;
 use Zend\Mvc\Controller\AbstractActionController;
 use Zend\Session\Container;
@@ -133,10 +133,7 @@ class UserController extends AbstractActionController
                 $pw = $eud['euf-pw'];
 
                 if ($pw) {
-                    $bcrypt = new Bcrypt();
-                    $bcrypt->setCost(6);
-
-                    $user->set('pw', $bcrypt->create($pw));
+                    $user->set('pw', Password::hash($pw));
                 }
 
                 $user->setMeta('max_active_bookings', $eud['euf-max-active-bookings']);

@@ -44,4 +44,11 @@ return [
         // the following locale will be used as the default "fallback":
         'locale' => 'de-DE',
     ],
+    'security' => [
+        // Secret key used to sign tokens (e.g. booking confirmations).
+        // Optional: if empty, a random secret is generated once and stored in the database.
+        // To set your own, use at least 32 random characters, e.g. the output of:
+        // php -r "echo bin2hex(random_bytes(32));"
+        'secret' => '',
+    ],
 ];

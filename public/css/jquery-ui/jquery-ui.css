@@ -219,7 +219,8 @@
 	line-height: 0;
 	border-width: 1px 0 0 0;
 }
-.ui-menu .ui-menu-item a {
+.ui-menu .ui-menu-item a,
+.ui-menu .ui-menu-item-wrapper {
     padding: 2px .4em;
 	display: block;
     min-height: 0;
@@ -228,7 +229,8 @@
     text-decoration: none;
 }
 .ui-menu .ui-menu-item a.ui-state-focus,
-.ui-menu .ui-menu-item a.ui-state-active {
+.ui-menu .ui-menu-item a.ui-state-active,
+.ui-menu .ui-menu-item-wrapper.ui-state-active {
 	font-weight: normal;
 	margin: -1px;
 }

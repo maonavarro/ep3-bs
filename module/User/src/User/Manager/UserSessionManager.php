@@ -8,7 +8,7 @@ use DateTime;
 use User\Authentication\Result;
 use User\Entity\User;
 use Zend\Authentication\Result as ResultAlias;
-use Zend\Crypt\Password\Bcrypt;
+use Base\Crypt\Password;
 use Zend\Session\Container;
 use Zend\Session\SessionManager;
 use Zend\Session\Validator\HttpUserAgent;
@@ -132,23 +132,20 @@ class UserSessionManager extends AbstractManager
             }
         }
 
-        $bcrypt = new Bcrypt();
-        $bcrypt->setCost(6);
-
         /* If legacy password is detected, use it for login and then delete it */
 
         if ($user->getMeta('legacy-pw')) {
             $legacyPw = $user->getMeta('legacy-pw');
 
-            if ($legacyPw == md5($pw)) {
-                $user->set('pw', $bcrypt->create($pw));
+            if (is_string($legacyPw) && hash_equals($legacyPw, md5($pw))) {
+                $user->set('pw', Password::hash($pw));
                 $user->setMeta('legacy-pw', null);
             }
         }
 
         /* Check original credentials */
 
-        if ($bcrypt->verify($pw, $user->need('pw'))) {
+        if (Password::verify($pw, $user->need('pw'))) {
 
             /* Check user status */
 
@@ -160,11 +157,19 @@ class UserSessionManager extends AbstractManager
                     return new Result(Result::FAILURE_USER_STATUS, $user);
             }
 
-            /* Create the session */
+            /* Create the session (with a new session id to prevent session fixation) */
+
+            $this->sessionManager->regenerateId(true);
 
             $container = $this->getSessionContainer();
             $container->uid = $user->need('uid');
 	        $container->status = $user->need('status');
+
+            /* Upgrade password hashes created with an outdated cost factor */
+
+            if (Password::needsRehash($user->need('pw'))) {
+                $user->set('pw', Password::hash($pw));
+            }
 
             /* Update last activity and ip */
 
