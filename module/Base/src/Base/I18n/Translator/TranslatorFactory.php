@@ -26,6 +26,7 @@ class TranslatorFactory implements FactoryInterface
         $translator->addTranslationFilePattern('phparray', getcwd() . '/data/res/i18n/', '%s/setup.php');
         $translator->addTranslationFilePattern('phparray', getcwd() . '/data/res/i18n/', '%s/square.php');
         $translator->addTranslationFilePattern('phparray', getcwd() . '/data/res/i18n/', '%s/user.php');
+        $translator->addTranslationFilePattern('phparray', getcwd() . '/data/res/i18n/', '%s/extras.php');
 
         $translator->addTranslationFilePattern('phparray', getcwd() . '/data/res/i18n-custom/', '%s/backend.php');
         $translator->addTranslationFilePattern('phparray', getcwd() . '/data/res/i18n-custom/', '%s/base.php');

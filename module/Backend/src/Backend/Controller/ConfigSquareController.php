@@ -60,6 +60,7 @@ class ConfigSquareController extends AbstractActionController
                 $square->set('capacity_heterogenic', $editData['cf-capacity-heterogenic']);
                 $square->setMeta('private_names', $editData['cf-name-visibility'] == 'private' ? 'true' : 'false');
                 $square->setMeta('public_names', $editData['cf-name-visibility'] == 'public' ? 'true' : 'false');
+                $square->setMeta('name_format', in_array($editData['cf-name-format'], \Calendar\View\Helper\BookingName::$formats) ? $editData['cf-name-format'] : 'full');
                 $square->set('allow_notes', $editData['cf-allow-notes']);
                 $square->setMeta('allow-custom-name', $editData['cf-allow-custom-name'] ? 'true' : 'false');
                 $square->set('time_start', $editData['cf-time-start']);
@@ -102,6 +103,7 @@ class ConfigSquareController extends AbstractActionController
                     'cf-capacity-ask-names' => $square->getMeta('capacity-ask-names'),
                     'cf-capacity-heterogenic' => $square->get('capacity_heterogenic'),
                     'cf-name-visibility' => $nameVisibility,
+                    'cf-name-format' => $square->getMeta('name_format', 'full'),
                     'cf-allow-notes' => $square->get('allow_notes'),
                     'cf-allow-custom-name' => $square->getMeta('allow-custom-name', 'false') == 'true',
                     'cf-time-start' => substr($square->get('time_start'), 0, 5),

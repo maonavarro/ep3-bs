@@ -6,6 +6,10 @@ $this->headScript()->appendFile($this->basePath('js/controller/calendar/index.mi
 
 <style> #content { padding: 0 !important; } </style>
 
+<?php if ($this->squares && count($this->squares) > 0): ?>
+    <p class="calendar-scroll-hint mobile-only no-print"><?= $this->t('Swipe sideways to see more days') ?> &rarr;</p>
+<?php endif; ?>
+
 <div id="calendar" class="panel">
     <?php if ($this->squares): ?>
         <table class="calendar-table full-width">

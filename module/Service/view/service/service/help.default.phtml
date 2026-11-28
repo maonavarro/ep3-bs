@@ -1,0 +1,56 @@
+<?php
+
+/* Default help content, shown until the administrator writes their own text
+ * in Administration > Configuration > Help. */
+
+$squareType = $this->option('subject.square.type');
+$phone = $this->option('client.contact.phone');
+$email = $this->option('client.contact.email');
+
+?>
+
+<h2><?= $this->t('How do I book?') ?></h2>
+
+<ol>
+    <li><?= $this->t('Log in with your account. If you do not have one yet, register first and activate it with the link we send you by email.') ?></li>
+    <li><?= $this->t('Choose the day with the arrows or the date field above the calendar.') ?></li>
+    <li><?= sprintf($this->t('Tap a free time slot of the %s you want.'), $this->escapeHtml($squareType)) ?></li>
+    <li><?= $this->t('Check the details and confirm your booking. You will receive a confirmation by email.') ?></li>
+</ol>
+
+<div class="separator-small"></div>
+
+<h2><?= $this->t('How do I cancel a booking?') ?></h2>
+
+<p><?= sprintf($this->t('Tap your booking in the calendar or open %sMy bookings%s and choose cancel. Bookings can only be cancelled up to a certain time before they start.'),
+    '<a href="' . $this->url('user/bookings') . '">', '</a>') ?></p>
+
+<div class="separator-small"></div>
+
+<h2><?= $this->t('I forgot my password') ?></h2>
+
+<p><?= sprintf($this->t('Use the %spassword reset%s and we will send you a link to choose a new password.'),
+    '<a href="' . $this->url('user/password') . '">', '</a>') ?></p>
+
+<div class="separator-small"></div>
+
+<h2><?= $this->t('On your phone') ?></h2>
+
+<p><?= $this->t('Swipe the calendar sideways to see the following days.') ?></p>
+
+<?php if ($phone || $email): ?>
+
+    <div class="separator-small"></div>
+
+    <h2><?= $this->t('Still need help?') ?></h2>
+
+    <p>
+        <?php if ($phone): ?>
+            <?= $this->t('Phone') ?>: <a href="tel:<?= $this->escapeHtmlAttr($phone) ?>"><?= $this->escapeHtml($phone) ?></a><br>
+        <?php endif; ?>
+        <?php if ($email): ?>
+            <?= $this->t('Email') ?>: <a href="mailto:<?= $this->escapeHtmlAttr($email) ?>"><?= $this->escapeHtml($email) ?></a>
+        <?php endif; ?>
+    </p>
+
+<?php endif; ?>

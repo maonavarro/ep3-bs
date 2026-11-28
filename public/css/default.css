@@ -771,6 +771,151 @@ option { padding-right: 16px; }
     #branding { text-indent: 64px; text-align: center; }
 }
 
+/* Responsive - Phones and small tablets */
+
+.mobile-only { display: none; }
+
+@media screen and (max-width: 768px)
+{
+    .mobile-only { display: block; }
+
+    body { min-width: 0; padding: 8px; }
+
+    /* Compact header: logo and names in one row, links in a short list below */
+
+    #header { height: auto; min-height: 0; margin-bottom: 8px; padding-bottom: 8px; overflow: visible; }
+
+    #label { position: relative; height: auto; min-height: 48px; padding-right: 0; }
+
+    #logo { width: 48px; height: 48px; background-size: contain; }
+
+    #label-client,
+    #label-service {
+        margin: 0;
+        padding-left: 60px;
+        text-indent: 0;
+        text-align: left;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    #label-client { padding-top: 6px; font-size: 13px; }
+    #label-service { font-size: 18px; }
+
+    #branding { display: none; }
+
+    #topbar {
+        position: static;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 16px;
+        margin-top: 8px;
+        height: auto;
+        text-align: left;
+        white-space: normal;
+    }
+
+    #header #topbar > div:not(#topbar-separator) {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 0 0 22px !important;
+        float: none;
+        background-repeat: no-repeat;
+        background-size: 16px 16px;
+        background-position: left center;
+    }
+
+    #header #topbar > #topbar-phone { background-image: url(../imgs/icons/topbar-phone.png); }
+    #header #topbar > #topbar-infos { background-image: url(../imgs/icons/topbar-eye.png); }
+    #header #topbar > #topbar-website { background-image: url(../imgs/icons/topbar-home.png); }
+    #header #topbar > #topbar-contact { background-image: url(../imgs/icons/topbar-face.png); }
+
+    #topbar p { margin: 0; line-height: 20px; }
+    #topbar p .light-gray, #topbar p br { display: none; }
+    #topbar p .large-text { font-size: 13px; }
+
+    #topbar > div#topbar-separator { display: none !important; }
+
+    #header #topbar > div#topbar-i18n { order: 10; margin-left: auto !important; padding: 0 !important; position: static; }
+    #topbar-i18n > div { display: inline-block; margin-left: 4px; }
+    #topbar-i18n img { height: 16px; vertical-align: middle; }
+
+    /* Toolbar: date picker and user buttons wrap instead of overflowing */
+
+    #calendar-toolbar-datepicker,
+    #calendar-toolbar-userpanel {
+        display: block;
+        float: none;
+        margin: 0 0 8px 0;
+        padding: 8px;
+    }
+
+    #calendar-toolbar table { margin: 0 auto; }
+
+    #calendar-toolbar-userpanel table,
+    #calendar-toolbar-userpanel tbody,
+    #calendar-toolbar-userpanel tr {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        width: 100%;
+        height: auto !important;
+    }
+
+    #calendar-toolbar-userpanel td,
+    #calendar-toolbar-userpanel td.responsive-pass-4 {
+        display: block;
+        padding: 0 !important;
+        border: none !important;
+    }
+
+    #calendar-toolbar-userpanel td:empty { display: none; }
+
+    #userpanel-status { width: 100%; text-align: center; color: #666; white-space: normal; }
+    #calendar-toolbar-userpanel td:first-child { flex-basis: 100%; }
+
+    /* Calendar: show every day and let the user swipe sideways */
+
+    #calendar { overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 8px 8px 8px 0; }
+
+    #calendar .calendar-table { width: auto; min-width: 100%; }
+
+    #calendar .calendar-date-col.responsive-pass-1,
+    #calendar .calendar-date-col.responsive-pass-2,
+    #calendar .calendar-date-col.responsive-pass-3,
+    #calendar .calendar-date-col.responsive-pass-4 { display: table-cell; }
+
+    #calendar .calendar-time-col,
+    #calendar .calendar-square-col {
+        position: sticky;
+        left: 0;
+        z-index: 4;
+        background: #FFF;
+        width: 72px !important;
+    }
+
+    #calendar .calendar-time-table,
+    #calendar .calendar-square-table { width: 100% !important; }
+
+    #calendar .calendar-date-row td { font-size: 11px; }
+
+    .calendar-scroll-hint { margin: 0 0 8px 0; text-align: center; font-size: 11px; color: #CCC; }
+
+    #content .links { text-align: center; }
+}
+
+@media screen and (max-width: 512px)
+{
+    .default-button,
+    a.default-button:link,
+    a.default-button:visited { padding: 6px 8px; }
+
+    #calendar-toolbar table td { padding-right: 4px; }
+}
+
 @media screen and (min-width: 64px)
 {
     #label { background: transparent !important; }

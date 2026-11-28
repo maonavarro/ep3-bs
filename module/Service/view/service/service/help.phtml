@@ -18,5 +18,9 @@ $this->headScript()->appendFile($this->basePath('js/controller/service/help.min.
 
     <div class="separator-small"></div>
 
-    <?= $this->option('subject.help', '<p><em>' . $this->t('We are currently working on this page.') . '</em></p>') ?>
+    <?php if ($this->option('subject.help')): ?>
+        <?= $this->option('subject.help') ?>
+    <?php else: ?>
+        <?= $this->partial('service/service/help.default.phtml') ?>
+    <?php endif; ?>
 </div>

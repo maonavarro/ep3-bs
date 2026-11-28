@@ -130,6 +130,25 @@ class EditForm extends Form
         ));
 
         $this->add(array(
+            'name' => 'cf-name-format',
+            'type' => 'Select',
+            'attributes' => array(
+                'id' => 'cf-name-format',
+                'style' => 'width: 270px',
+            ),
+            'options' => array(
+                'label' => 'Name format',
+                'value_options' => array(
+                    'full' => 'Full name',
+                    'firstname' => 'First name and initial of last name',
+                    'initials' => 'Initials only',
+                    'address' => 'Address (e.g. tower and apartment)',
+                ),
+                'notes' => 'How should names be shown to other users? Administrators always see the full name.<br>To hide names completely, set the visibility of names to "None".',
+            ),
+        ));
+
+        $this->add(array(
             'name' => 'cf-allow-notes',
             'type' => 'Checkbox',
             'attributes' => array(
@@ -371,6 +390,9 @@ class EditForm extends Form
                 'required' => false,
             ),
             'cf-name-visibility' => array(
+                'required' => false,
+            ),
+            'cf-name-format' => array(
                 'required' => false,
             ),
             'cf-time-start' => array(

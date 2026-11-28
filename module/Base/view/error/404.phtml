@@ -15,7 +15,7 @@ $this->setup(array(
     <div class="separator"></div>
 
     <p class="gray">
-        <?= sprintf($this->t('Please %sdrop us a note%s if you were expecting this page.'), '<a href="' . $this->option('client.website.contact') . '">', '</a>'); ?>
+        <?= sprintf($this->t('Please %sdrop us a note%s if you were expecting this page.'), '<a href="' . $this->externalUrl($this->option('client.website.contact')) . '">', '</a>'); ?>
     </p>
 
     <div class="separator"></div>
