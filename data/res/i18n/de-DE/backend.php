@@ -231,8 +231,8 @@ return [
     'Sets how many days are displayed in the calendar' => 'Legt fest, wieviele Tage im Kalender<br>gleichzeitig angezeigt werden sollen',
 
     'Hide these days' => 'Folgende Tage verstecken',
-    'Day names (like Sunday) or concrete dates (like 2016-08-16];<br>Separated by line breaks or commas;<br>Force concrete dates to be shown by adding a plus (like +2016-08-30)'
-        => 'Name des Tages (z. B. Sonntag) oder konkrete Datumangaben (z. B. 16.08.2016];<br>Getrennt durch Zeilenumbrüche oder Kommata;<br>Ein versteckter Tag kann mit einem Plus wieder angezeigt werden (z. B. +30.08.2016)',
+    'Day names (like Sunday) or concrete dates (like 2016-08-16);<br>Separated by line breaks or commas;<br>Force concrete dates to be shown by adding a plus (like +2016-08-30)'
+        => 'Name des Tages (z. B. Sonntag) oder konkrete Datumangaben (z. B. 16.08.2016);<br>Getrennt durch Zeilenumbrüche oder Kommata;<br>Ein versteckter Tag kann mit einem Plus wieder angezeigt werden (z. B. +30.08.2016)',
 
     'Your name' => 'Ihr Name',
     'Will be shown as the operator of this site.<br>Displayed next to the logo, for example.'
@@ -400,4 +400,21 @@ return [
     'User matched by' => 'Benutzer ermittelt nach',
 
     'Limit bookings' => 'Buchungen einschränken',
+
+    'Set to 0 to allow any number of bookings;<br />can be overridden per square and per user'
+        => 'Auf 0 setzen, um beliebig viele Buchungen zu erlauben;<br />kann pro Platz und pro Benutzer überschrieben werden',
+    'concurrent booking(s) per user' => 'gleichzeitige Buchung(en) pro Benutzer',
+    'Set to 0 to use the setting from "Behaviour";<br />can be overridden per user'
+        => 'Auf 0 setzen, um die Einstellung aus "Verhalten" zu übernehmen;<br />kann pro Benutzer überschrieben werden',
+    'Leave empty or set to 0<br />to use the square\'s setting'
+        => 'Leer lassen oder auf 0 setzen,<br />um die Einstellung des Platzes zu übernehmen',
+    'concurrently' => 'gleichzeitig',
+    'Allow optional notes when booking' => 'Erlaube optionale Anmerkungen bei der Buchung',
+    'Minimum notice' => 'Buchungsvorlauf',
+    'Set to 0 to allow booking the next free time block' => 'Auf 0 setzen, um den nächsten freien Zeitblock buchen zu dürfen',
+    'Note: The date "%s" is invalid - Format: %s' => 'Hinweis: Das Datum "%s" ist ungültig - Format: %s',
+    'Note: The time "%s" is invalid - Format: %s' => 'Hinweis: Die Uhrzeit "%s" ist ungültig - Format: %s',
+    'Note: The price "%s" is invalid - Format: %s' => 'Hinweis: Der Preis "%s" ist ungültig - Format: %s',
+    'Note: The minutes value "%s" is invalid' => 'Hinweis: Die Minutenangabe "%s" ist ungültig',
+
 ];

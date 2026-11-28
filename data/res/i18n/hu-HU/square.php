@@ -5,7 +5,7 @@ return [
     'This %s is already occupied' => 'Ez a pálya %s már foglalt',
     '%sNote:%s Please read and accept the "%s".' => '%sSegédlet:%s Kérem olvassa el és fogadja el a "%s".',
     '%sNote:%s Please read and accept our rules and notes.' => '%sSegédlet:%s Kérem olvassa el és fogadja el a szabályokat és a segédletet.',
-    '%We are sorry:%s This did not work somehow. Please try again.'
+    '%sWe are sorry:%s This did not work somehow. Please try again.'
         => '%sSajnáljuk:%s Ez valamiért nem működott. Kérem próbálja meg újra.',
     '%sCongratulations:%s Your %s has been booked!' => '%sGratulálunk:%s A ön %s lefoglalva.',
 

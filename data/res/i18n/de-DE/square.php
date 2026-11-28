@@ -5,7 +5,7 @@ return [
     'This %s is already occupied' => 'Dieser %s ist bereits belegt',
     '%sNote:%s Please read and accept the "%s".' => '%sHinweis:%s Bitte lesen und akzeptieren Sie die "%s".',
     '%sNote:%s Please read and accept our rules and notes.' => '%sHinweis:%s Bitte lesen und akzeptieren Sie unsere Regeln und Hinweise.',
-    '%We are sorry:%s This did not work somehow. Please try again.'
+    '%sWe are sorry:%s This did not work somehow. Please try again.'
         => '%sEntschuldigung:%s Das hat irgendwie nicht funktioniert. Bitte versuchen Sie es erneut.',
     '%sCongratulations:%s Your %s has been booked!' => '%sHerzlichen Glückwunsch:%s Ihr %s wurde für Sie gebucht.',
 
@@ -124,5 +124,13 @@ return [
     'Player\'s name' => 'Spieler Vor-/Nachname',
     'and email address' => 'und E-Mail Adresse',
     'and phone number' => 'und Telefonnummer',
+
+    'The passed date is too soon' => 'Dieses Datum ist zu kurzfristig',
+    'You can currently only have <b>%s active booking(s)</b> at the same time.'
+        => 'Sie können derzeit nur <b>%s aktive Buchung/en</b> gleichzeitig offen haben.',
+    'The <b>full first and last names</b> of the other players are required'
+        => 'Die <b>vollständigen Vor- und Nachnamen</b> der anderen Spieler sind erforderlich',
+    'Optional notes' => 'Optionale Anmerkungen',
+    'User notes:' => 'Anmerkungen des Benutzers:',
 
 ];

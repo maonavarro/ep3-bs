@@ -2,6 +2,7 @@
 
 namespace Base\View\Helper;
 
+use Base\I18n\LocaleFormat;
 use Zend\I18n\View\Helper\CurrencyFormat;
 use Zend\ServiceManager\FactoryInterface;
 use Zend\ServiceManager\ServiceLocatorInterface;
@@ -19,6 +20,7 @@ class CurrencyFormatFactory implements FactoryInterface
         $currencyFormat = new CurrencyFormat();
         $currencyFormat->setCurrencyCode($currency);
         $currencyFormat->setLocale($locale);
+        $currencyFormat->setShouldShowDecimals(LocaleFormat::showCurrencyDecimals($currency));
 
         return $currencyFormat;
     }
