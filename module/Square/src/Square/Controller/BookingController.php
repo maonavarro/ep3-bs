@@ -153,7 +153,19 @@ class BookingController extends AbstractActionController
         $acceptRulesDocument = $this->params()->fromPost('bf-accept-rules-document');
         $acceptRulesText = $this->params()->fromPost('bf-accept-rules-text');
         $confirmationHash = $this->params()->fromPost('bf-confirm');
-        $confirmationHashOriginal = sha1('Quick and dirty' . floor(time() / 1800));
+
+        /* The confirmation token is signed with the secret key and bound to user, square and time range */
+
+        $securityService = $serviceManager->get('Base\Service\SecurityService');
+
+        $confirmationData = implode('|', array(
+            $user->need('uid'),
+            $square->need('sid'),
+            $byproducts['dateStart']->format('Y-m-d H:i'),
+            $byproducts['dateEnd']->format('Y-m-d H:i'),
+        ));
+
+        $byproducts['confirmationToken'] = $securityService->sign('booking-confirmation', $confirmationData);
 
         if ($confirmationHash) {
             if ($square->getMeta('rules.document.file') && $acceptRulesDocument != 'on') {
@@ -166,7 +178,7 @@ class BookingController extends AbstractActionController
                     '<b>', '</b>');
             }
 
-            if ($confirmationHash != $confirmationHashOriginal) {
+            if (! $securityService->verify('booking-confirmation', $confirmationData, $confirmationHash, 3600)) {
                 $byproducts['message'] = sprintf($this->t('%sWe are sorry:%s This did not work somehow. Please try again.'),
                     '<b>', '</b>');
             }

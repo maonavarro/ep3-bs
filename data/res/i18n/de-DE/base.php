@@ -82,4 +82,7 @@ return [
     'Visibility' => 'Sichtbarkeit',
     'Quantity' => 'Anzahl',
 
+    'Your session has expired or the request was invalid. Please go back, reload the page and try again.'
+        => 'Ihre Sitzung ist abgelaufen oder die Anfrage war ungültig. Bitte gehen Sie zurück, laden Sie die Seite neu und versuchen Sie es erneut.',
+
 ];

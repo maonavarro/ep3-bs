@@ -93,4 +93,7 @@ return [
     'Details' => 'Detalles',
     'Filter' => 'Filtrar',
 
+    'Your session has expired or the request was invalid. Please go back, reload the page and try again.'
+        => 'Su sesión expiró o la solicitud no es válida. Por favor regrese, recargue la página e intente de nuevo.',
+
 ];

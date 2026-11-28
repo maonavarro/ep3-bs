@@ -12,7 +12,7 @@ $this->setup(array(
     <p><span class="symbolic symbolic-warning"><?= $this->t('Are you sure you want to cancel this booking?') ?></span></p>
 
     <p class="no-wrap">
-        <a href="<?= $this->url('square/booking/cancellation', [], ['query' => ['bid' => $this->bid, 'confirmed' => 'true']]) ?>" class="default-button">
+        <a href="<?= $this->url('square/booking/cancellation', [], ['query' => ['bid' => $this->bid, 'confirmed' => 'true', 'csrf_token' => $this->csrfToken()]]) ?>" class="default-button">
             <span class="symbolic symbolic-cross"><?= $this->t('Yes, cancel this booking') ?></span>
         </a>
 

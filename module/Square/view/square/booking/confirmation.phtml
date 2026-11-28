@@ -123,7 +123,7 @@ $this->setup(array(
         </div>
 
         <div class="centered-text">
-            <input type="hidden" name="bf-confirm" value="<?= sha1('Quick and dirty' . floor(time() / 1800)) ?>">
+            <input type="hidden" name="bf-confirm" value="<?= $this->escapeHtmlAttr($this->confirmationToken) ?>">
             <input type="submit" name="bf-submit" value="<?= $this->t('Complete booking') ?>" class="default-button">
         </div>
 

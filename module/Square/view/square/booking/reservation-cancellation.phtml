@@ -18,7 +18,7 @@ $this->setup([
             href="<?= $this->url(
                 'square/booking/reservation-cancellation',
                 [],
-                [ 'query' => [ 'rid' => $this->rid, 'confirmed' => 'true' ] ],
+                [ 'query' => [ 'rid' => $this->rid, 'confirmed' => 'true', 'csrf_token' => $this->csrfToken() ] ],
             ) ?>" class="default-button"
         > <span class="symbolic symbolic-cross"><?= $this->partial
             ? sprintf($this->t('Cancel whole reservation (%s–%s)'), $this->reservationStart, $this->reservationEnd)
@@ -34,6 +34,7 @@ $this->setup([
                     ['query' => [
                         'rid' => $this->rid,
                         'confirmed' => 'true',
+                        'csrf_token' => $this->csrfToken(),
                         'scope' => 'selected',
                         'start' => $this->selectedStart->format('Y-m-d H:i:s'),
                         'end' => $this->selectedEnd->format('Y-m-d H:i:s'),
