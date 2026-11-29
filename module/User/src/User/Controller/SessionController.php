@@ -39,6 +39,13 @@ class SessionController extends AbstractActionController
 
                         $user = $loginResult->getIdentity();
 
+                        try {
+                            $serviceManager->get('User\Manager\LoginLogManager')->record(
+                                $user->need('uid'), $_SERVER['REMOTE_ADDR'] ?? null, $_SERVER['HTTP_USER_AGENT'] ?? null);
+                        } catch (\Throwable $e) {
+                            /* The login log must never prevent a login */
+                        }
+
                         $this->flashMessenger()->addSuccessMessage(
                             sprintf($this->t('Welcome, %s'), $user->need('alias')));
 
