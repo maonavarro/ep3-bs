@@ -13,7 +13,7 @@
         <link type="text/css" rel="stylesheet" href="<?= $this->basePath('css/default.min.css') ?>" media="all">
         <link type="text/css" rel="stylesheet" href="<?= $this->basePath('css-client/default.css') ?>" media="all">
         <?php if ($this->option('client.design', 'classic') == 'modern'): ?>
-            <link type="text/css" rel="stylesheet" href="<?= $this->basePath('css/modern.css') ?>" media="all">
+            <link type="text/css" rel="stylesheet" href="<?= $this->basePath('css/modern.css') ?>?v=<?= (int) @filemtime(__DIR__ . '/../../../../public/css/modern.css') ?>" media="all">
             <?php $brandColor = (string) $this->option('client.brand.color'); ?>
             <?php if (preg_match('/^#[0-9a-fA-F]{6}$/', $brandColor)): ?>
                 <?php
