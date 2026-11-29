@@ -142,3 +142,13 @@ a.cc-conflict:visited { background-color: var(--school); }
 .my-highlight { color: var(--brand); }
 .badge { background-color: var(--brand); }
 .badge-label { color: var(--brand); }
+
+/* Links under the content (back button, related pages) sit on the light page */
+
+.links a.white:link,
+.links a.white:visited,
+.links a.unlined:link,
+.links a.unlined:visited { color: var(--text); opacity: 1.0; }
+.links a.white:hover { color: var(--brand); }
+.links .light-gray { color: var(--muted); }
+.links-forth ul { color: var(--muted); }
