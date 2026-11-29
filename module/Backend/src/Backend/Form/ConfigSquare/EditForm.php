@@ -291,6 +291,32 @@ class EditForm extends Form
         ));
 
         $this->add(array(
+            'name' => 'cf-active-until-end',
+            'type' => 'Checkbox',
+            'attributes' => array(
+                'id' => 'cf-active-until-end',
+            ),
+            'options' => array(
+                'label' => 'Active booking counts until it ends',
+                'notes' => 'If checked, a booking keeps counting for the limit above until it has ended (not only until it starts)',
+            ),
+        ));
+
+        $this->add(array(
+            'name' => 'cf-same-time-cooldown-days',
+            'type' => 'Text',
+            'attributes' => array(
+                'id' => 'cf-same-time-cooldown-days',
+                'style' => 'width: 80px;',
+            ),
+            'options' => array(
+                'label' => 'Same time again',
+                'notes' => 'Users may only book the same start time on this square once within this number of days.<br>Set to 0 to disable. Does not apply to admins.',
+                'postfix' => 'Days',
+            ),
+        ));
+
+        $this->add(array(
             'name' => 'cf-range-cancel',
             'type' => 'Text',
             'attributes' => array(
@@ -549,6 +575,20 @@ class EditForm extends Form
                         ),
                         'break_chain_on_failure' => true,
                     ),
+                    array(
+                        'name' => 'Digits',
+                        'options' => array(
+                            'message' => 'Please type a number here',
+                        ),
+                    ),
+                ),
+            ),
+            'cf-same-time-cooldown-days' => array(
+                'required' => false,
+                'filters' => array(
+                    array('name' => 'StringTrim'),
+                ),
+                'validators' => array(
                     array(
                         'name' => 'Digits',
                         'options' => array(

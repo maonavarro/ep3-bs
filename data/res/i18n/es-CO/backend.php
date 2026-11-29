@@ -438,4 +438,9 @@ return [
     'Booked by' => 'Reservado por',
 
     'User matched by' => 'Usuario identificado por',
+
+    'Active booking counts until it ends' => 'La reserva activa cuenta hasta que termina',
+    'If checked, a booking keeps counting for the limit above until it has ended (not only until it starts)' => 'Si se marca, la reserva sigue contando para el límite de arriba hasta que termina (no solo hasta que empieza)',
+    'Same time again' => 'Repetir la misma hora',
+    'Users may only book the same start time on this square once within this number of days.<br>Set to 0 to disable. Does not apply to admins.' => 'Cada usuario solo puede reservar la misma hora de inicio en esta cancha una vez dentro de esta cantidad de días.<br>Pon 0 para desactivarlo. No aplica a los administradores.',
 ];

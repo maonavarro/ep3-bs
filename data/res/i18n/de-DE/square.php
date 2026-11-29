@@ -133,4 +133,6 @@ return [
     'Optional notes' => 'Optionale Anmerkungen',
     'User notes:' => 'Anmerkungen des Benutzers:',
 
+    'You already booked this time on %s. To give other players a chance, you can book this same time again from <b>%s</b>.' => 'Sie haben diese Uhrzeit bereits am %s gebucht. Um auch anderen eine Chance zu geben, können Sie diese Uhrzeit erst ab dem <b>%s</b> wieder buchen.',
+    'You already booked this time on %s. To give other players a chance, the same time can only be booked once every %s days.' => 'Sie haben diese Uhrzeit bereits am %s gebucht. Um auch anderen eine Chance zu geben, kann dieselbe Uhrzeit nur einmal alle %s Tage gebucht werden.',
 ];

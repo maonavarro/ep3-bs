@@ -60,6 +60,8 @@ $this->headScript()->appendFile($this->basePath('js/controller/backend/config-sq
             <?= $this->formRowDefault($form, 'cf-min-range-book') ?>
             <?= $this->formRowDefault($form, 'cf-range-book') ?>
             <?= $this->formRowDefault($form, 'cf-max-active-bookings') ?>
+            <?= $this->formRowCheckbox($form, 'cf-active-until-end') ?>
+            <?= $this->formRowDefault($form, 'cf-same-time-cooldown-days') ?>
             <?= $this->formRowDefault($form, 'cf-range-cancel') ?>
 	        <?= $this->formRowDefault($form, 'cf-label-free') ?>
 
