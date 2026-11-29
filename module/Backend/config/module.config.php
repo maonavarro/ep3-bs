@@ -67,6 +67,15 @@ return array(
                                     ),
                                 ),
                             ),
+                            'logins' => array(
+                                'type' => 'Literal',
+                                'options' => array(
+                                    'route' => '/logins',
+                                    'defaults' => array(
+                                        'action' => 'logins',
+                                    ),
+                                ),
+                            ),
                         ),
                     ),
                     'booking' => array(

@@ -148,6 +148,7 @@ return array(
         'factories' => array(
             'User\Manager\UserManager' => 'User\Manager\UserManagerFactory',
             'User\Manager\UserSessionManager' => 'User\Manager\UserSessionManagerFactory',
+            'User\Manager\LoginLogManager' => 'User\Manager\LoginLogManagerFactory',
 
             'User\Table\UserMetaTable' => 'User\Table\UserMetaTableFactory',
             'User\Table\UserTable' => 'User\Table\UserTableFactory',

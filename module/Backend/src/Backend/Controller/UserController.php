@@ -199,10 +199,21 @@ class UserController extends AbstractActionController
             }
         }
 
+        $logins = array();
+        $loginSummary = null;
+
+        if ($user && $user->get('uid')) {
+            $loginLogManager = $serviceManager->get('User\Manager\LoginLogManager');
+            $logins = $loginLogManager->getByUser($user->need('uid'), 15);
+            $loginSummary = $loginLogManager->getSummary($user->need('uid'));
+        }
+
         return array(
             'editUserForm' => $editUserForm,
             'user' => $user,
             'search' => $search,
+            'logins' => $logins,
+            'loginSummary' => $loginSummary,
         );
     }
 
@@ -311,6 +322,17 @@ class UserController extends AbstractActionController
 
         return array(
             'stats' => $stats,
+        );
+    }
+
+    public function loginsAction()
+    {
+        $this->authorize('admin.user');
+
+        $loginLogManager = @$this->getServiceLocator()->get('User\Manager\LoginLogManager');
+
+        return array(
+            'flagged' => $loginLogManager->getFlagged(),
         );
     }
 

@@ -218,5 +218,47 @@ $this->headScript()->appendFile($this->basePath('js/controller/backend/user/edit
         </div>
 
         <?= $this->form()->closeTag() ?>
+
+        <?php if ($this->user && $this->loginSummary): ?>
+
+            <div class="separator separator-line"></div>
+
+            <h2><?= $this->t('Recent logins') ?></h2>
+
+            <?php if ($this->loginSummary['devices'] >= \User\Manager\LoginLogManager::FLAG_DEVICES): ?>
+                <p style="padding: 8px 12px; background: #fff3cd; border: 1px solid #e0c36a;">
+                    <b><?= $this->t('Possible shared account') ?>:</b>
+                    <?= sprintf($this->t('In the last %s days this account logged in from %s different devices (%s different IP addresses).'),
+                        \User\Manager\LoginLogManager::FLAG_DAYS, $this->loginSummary['devices'], $this->loginSummary['ips']) ?>
+                </p>
+            <?php else: ?>
+                <p class="gray">
+                    <?= sprintf($this->t('In the last %s days: %s logins from %s device(s) and %s IP address(es).'),
+                        \User\Manager\LoginLogManager::FLAG_DAYS, $this->loginSummary['logins'], $this->loginSummary['devices'], $this->loginSummary['ips']) ?>
+                </p>
+            <?php endif; ?>
+
+            <?php if ($this->logins): ?>
+                <table class="bordered-table">
+                    <tr>
+                        <th><?= $this->t('Date') ?></th>
+                        <th><?= $this->t('Device') ?></th>
+                        <th><?= $this->t('Browser') ?></th>
+                        <th>IP</th>
+                    </tr>
+                    <?php foreach ($this->logins as $login): ?>
+                        <tr>
+                            <td><?= $this->prettyDate(new DateTime($login['created'])) ?></td>
+                            <td><?= $this->escapeHtml($login['device']) ?></td>
+                            <td><?= $this->escapeHtml($login['browser']) ?></td>
+                            <td><?= $this->escapeHtml($login['ip']) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </table>
+            <?php else: ?>
+                <p class="gray"><?= $this->t('No logins recorded yet.') ?></p>
+            <?php endif; ?>
+
+        <?php endif; ?>
     </div>
 </div>
