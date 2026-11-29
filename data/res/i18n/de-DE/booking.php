@@ -43,4 +43,7 @@ return [
     '%s\'s %s-booking has been cancelled' => '%s\'s %s-Buchung wurde storniert',
 
     'No other players specified' => 'Keine weiteren Spieler angegeben',
+
+    'Players you entered:' => 'Angegebene Mitspieler:',
+    'Notes:' => 'Anmerkungen:',
 ];
