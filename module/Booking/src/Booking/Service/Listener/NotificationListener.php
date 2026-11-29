@@ -88,7 +88,7 @@ class NotificationListener extends AbstractListenerAggregate
             $playerNamesUnserialized = @unserialize($playerNames);
 
             if (is_iterable($playerNamesUnserialized)) {
-                $message .= "\n\nAngegebene Mitspieler:";
+                $message .= "\n\n" . $this->t('Players you entered:');
 
                 foreach ($playerNamesUnserialized as $i => $playerName) {
                     $message .= sprintf("\n%s. %s",
@@ -98,7 +98,7 @@ class NotificationListener extends AbstractListenerAggregate
         }
 
         if ($square->get('allow_notes') && $booking->getMeta('notes')) {
-            $message .= "\n\nAnmerkungen:";
+            $message .= "\n\n" . $this->t('Notes:');
             $message .= "\n" . $booking->getMeta('notes');
         }
 
