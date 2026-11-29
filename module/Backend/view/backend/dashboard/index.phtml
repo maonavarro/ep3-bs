@@ -189,7 +189,7 @@ $max = function (array $rows, $key) {
     <h2><?= $this->t('Members by status') ?></h2>
     <table class="bordered-table">
         <?php foreach ($this->membersByStatus as $r): ?>
-            <tr><td><?= $this->escapeHtml($r['status']) ?></td><td class="right-text"><?= $num($r['members']) ?></td></tr>
+            <tr><td><?= $this->escapeHtml(isset(\User\Entity\User::$statusOptions[$r['status']]) ? $this->t(\User\Entity\User::$statusOptions[$r['status']]) : $r['status']) ?></td><td class="right-text"><?= $num($r['members']) ?></td></tr>
         <?php endforeach; ?>
     </table>
 

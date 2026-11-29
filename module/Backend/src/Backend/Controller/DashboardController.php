@@ -70,7 +70,7 @@ class DashboardController extends AbstractActionController
 
         $statusRows = array();
         foreach ($s->getMembersByStatus() as $r) {
-            $statusRows[] = array($r['status'], $r['members']);
+            $statusRows[] = array(isset(\User\Entity\User::$statusOptions[$r['status']]) ? $this->t(\User\Entity\User::$statusOptions[$r['status']]) : $r['status'], $r['members']);
         }
 
         return array(
