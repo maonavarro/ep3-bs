@@ -78,6 +78,16 @@ return array(
                             ),
                         ),
                     ),
+                    'dashboard' => array(
+                        'type' => 'Literal',
+                        'options' => array(
+                            'route' => '/dashboard',
+                            'defaults' => array(
+                                'controller' => 'Backend\Controller\Dashboard',
+                                'action' => 'index',
+                            ),
+                        ),
+                    ),
                     'booking' => array(
                         'type' => 'Literal',
                         'options' => array(
@@ -413,6 +423,7 @@ return array(
             'Backend\Controller\Index' => 'Backend\Controller\IndexController',
             'Backend\Controller\User' => 'Backend\Controller\UserController',
             'Backend\Controller\Booking' => 'Backend\Controller\BookingController',
+            'Backend\Controller\Dashboard' => 'Backend\Controller\DashboardController',
             'Backend\Controller\Event' => 'Backend\Controller\EventController',
             'Backend\Controller\Config' => 'Backend\Controller\ConfigController',
             'Backend\Controller\ConfigSquare' => 'Backend\Controller\ConfigSquareController',

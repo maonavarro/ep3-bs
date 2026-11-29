@@ -9,9 +9,11 @@ class IndexController extends AbstractActionController
 
     public function indexAction()
     {
-        $this->authorize('admin.see-menu');
+        $sessionUser = $this->authorize('admin.see-menu');
 
-        return $this->ajaxViewModel();
+        return $this->ajaxViewModel(array(
+            'sessionUser' => $sessionUser,
+        ));
     }
 
 }
