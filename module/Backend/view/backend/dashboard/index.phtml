@@ -1,0 +1,197 @@
+<?php
+
+$this->setup(array(
+    'title' => 'Dashboard',
+    'panel' => 'centered-panel large-sized',
+    'back' => true,
+    'links' => array(
+        'Administration' => $this->url('backend'),
+    ),
+));
+
+$days = array(1 => $this->t('Mon'), 2 => $this->t('Tue'), 3 => $this->t('Wed'), 4 => $this->t('Thu'), 5 => $this->t('Fri'), 6 => $this->t('Sat'), 7 => $this->t('Sun'));
+$s = $this->summary;
+$base = $this->url('backend/dashboard');
+$q = array('range' => $this->range);
+if ($this->range == 'custom') {
+    $q['from'] = $this->from;
+    $q['to'] = $this->to;
+}
+$dl = function ($set) use ($base, $q) {
+    return $base . '?' . http_build_query($q + array('export' => $set));
+};
+$num = function ($n, $d = 0) { return number_format($n, $d, ',', '.'); };
+$max = function (array $rows, $key) {
+    $m = 0;
+    foreach ($rows as $r) { $m = max($m, (float) $r[$key]); }
+    return $m ?: 1;
+};
+
+?>
+
+<style>
+.dash h2 { margin: 28px 0 4px 0; font-size: 18px; }
+.dash .hint { color: #777; font-size: 13px; margin: 0 0 10px 0; }
+.dash .cards { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.dash .card { flex: 1 1 150px; border: 1px solid #ddd; border-radius: 6px; padding: 10px 12px; background: #fff; }
+.dash .card .v { font-size: 26px; font-weight: bold; line-height: 1.2; }
+.dash .card .l { font-size: 12px; color: #666; }
+.dash .card.warn { border-color: #e0b64a; background: #fff8e1; }
+.dash .bar-row { display: flex; align-items: center; gap: 8px; margin: 3px 0; font-size: 13px; }
+.dash .bar-row .name { width: 70px; flex: none; text-align: right; color: #555; }
+.dash .bar-row .track { flex: 1; background: #f1f1f1; height: 16px; border-radius: 3px; overflow: hidden; display: flex; }
+.dash .bar-row .fill { background: #2f7d5b; height: 100%; }
+.dash .bar-row .fill.c { background: #d58a7a; }
+.dash .bar-row .val { width: 120px; flex: none; color: #444; }
+.dash .heat { border-collapse: collapse; width: 100%; font-size: 12px; }
+.dash .heat th { font-weight: normal; color: #666; padding: 3px; }
+.dash .heat td { text-align: center; padding: 6px 2px; border: 2px solid #fff; border-radius: 3px; }
+.dash .toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0; }
+.dash .toolbar a.p, .dash .toolbar button { padding: 4px 10px; border: 1px solid #ccc; border-radius: 14px; text-decoration: none; color: #333; background: #fff; font-size: 13px; cursor: pointer; }
+.dash .toolbar a.p.on { background: #2f7d5b; color: #fff; border-color: #2f7d5b; }
+.dash a.dl { font-size: 12px; float: right; margin-top: 8px; }
+.dash table.bordered-table { margin-top: 6px; }
+.dash .scroll { overflow-x: auto; }
+@media print { .dash .toolbar, .dash a.dl { display: none; } }
+</style>
+
+<div class="dash">
+    <h1><?= $this->t('Dashboard') ?></h1>
+
+    <div class="toolbar">
+        <?php foreach (array('30' => $this->t('30 days'), '90' => $this->t('90 days'), '180' => $this->t('6 months'), '365' => $this->t('12 months'), 'year' => $this->t('This year'), 'all' => $this->t('All')) as $k => $label): ?>
+            <a class="p no-ajax<?= $this->range == $k ? ' on' : '' ?>" href="<?= $base ?>?range=<?= $k ?>"><?= $label ?></a>
+        <?php endforeach; ?>
+        <form method="get" action="<?= $base ?>" class="no-ajax" style="display: inline-flex; gap: 4px; align-items: center;">
+            <input type="hidden" name="range" value="custom">
+            <input type="date" name="from" value="<?= $this->escapeHtmlAttr($this->from) ?>" style="width: auto;">
+            <input type="date" name="to" value="<?= $this->escapeHtmlAttr($this->to) ?>" style="width: auto;">
+            <button type="submit"><?= $this->t('Apply') ?></button>
+        </form>
+    </div>
+
+    <p class="hint">
+        <?= sprintf($this->t('Period: %s to %s.'), $this->escapeHtml($this->from), $this->escapeHtml($this->to)) ?>
+        <a class="no-ajax" href="<?= $dl('all') ?>"><b><?= $this->t('Download full report (Excel/CSV)') ?></b></a>
+        <?php if ($this->canSeeNames): ?>
+            &middot; <a class="no-ajax" href="<?= $dl('bookings') ?>"><?= $this->t('Download booking data (Excel/CSV)') ?></a>
+        <?php endif; ?>
+    </p>
+
+    <div class="cards">
+        <div class="card"><div class="v"><?= $num($s['bookings']) ?></div><div class="l"><?= $this->t('Bookings') ?></div></div>
+        <div class="card"><div class="v"><?= $num($s['occupancy'], 1) ?>%</div><div class="l"><?= $this->t('Occupancy') ?> (<?= $num($s['hours']) ?> h)</div></div>
+        <div class="card"><div class="v"><?= $num($s['cancel_rate'], 1) ?>%</div><div class="l"><?= $this->t('Cancellation rate') ?> (<?= $num($s['cancelled']) ?>)</div></div>
+        <div class="card"><div class="v"><?= $num($s['players']) ?></div><div class="l"><?= $this->t('Different members who booked') ?></div></div>
+        <div class="card"><div class="v"><?= $num($s['active_members']) ?></div><div class="l"><?= $this->t('Active members') ?></div></div>
+        <div class="card"><div class="v"><?= $num($s['new_members']) ?></div><div class="l"><?= $this->t('New members in period') ?></div></div>
+        <div class="card"><div class="v"><?= $num($s['never_active']) ?></div><div class="l"><?= $this->t('Active accounts that never logged in') ?></div></div>
+        <div class="card<?= $this->flagged ? ' warn' : '' ?>"><div class="v"><a href="<?= $this->url('backend/user/logins') ?>" style="color: inherit;"><?= (int) $this->flagged ?></a></div><div class="l"><?= $this->t('Accounts to review (shared use)') ?></div></div>
+    </div>
+
+    <!-- Heatmap -->
+    <a class="dl no-ajax" href="<?= $dl('heatmap') ?>">&#8681; CSV</a>
+    <h2><?= $this->t('Occupancy map') ?></h2>
+    <p class="hint"><?= $this->t('Average bookings per day for each hour and weekday. Darker means busier; pale cells are hours you could fill.') ?></p>
+    <?php
+        $hmax = 0;
+        foreach ($this->heatmap['grid'] as $row) { foreach ($row as $v) { $hmax = max($hmax, $v); } }
+        $hmax = $hmax ?: 1;
+    ?>
+    <div class="scroll">
+    <table class="heat">
+        <tr><th></th><?php foreach ($days as $d): ?><th><?= $d ?></th><?php endforeach; ?></tr>
+        <?php foreach ($this->heatmap['hours'] as $h): ?>
+            <tr>
+                <th><?= sprintf('%02d:00', $h) ?></th>
+                <?php for ($d = 1; $d <= 7; $d++): $v = isset($this->heatmap['grid'][$h][$d]) ? $this->heatmap['grid'][$h][$d] : 0; $a = $v / $hmax; ?>
+                    <td style="background: rgba(47,125,91,<?= round(0.06 + 0.94 * $a, 2) ?>); color: <?= $a > 0.55 ? '#fff' : '#333' ?>;" title="<?= sprintf('%02d:00 %s: %s', $h, $days[$d], $num($v, 2)) ?>"><?= $num($v, 1) ?></td>
+                <?php endfor; ?>
+            </tr>
+        <?php endforeach; ?>
+    </table>
+    </div>
+
+    <!-- Monthly -->
+    <a class="dl no-ajax" href="<?= $dl('monthly') ?>">&#8681; CSV</a>
+    <h2><?= $this->t('Bookings per month') ?></h2>
+    <p class="hint"><?= $this->t('Bar and first number: bookings. Number after the slash: cancelled.') ?></p>
+    <?php $mx = $max($this->monthly, 'bookings'); foreach ($this->monthly as $r): ?>
+        <div class="bar-row">
+            <div class="name"><?= $this->escapeHtml($r['month']) ?></div>
+            <div class="track"><div class="fill" style="width: <?= round(100 * $r['bookings'] / $mx, 1) ?>%"></div></div>
+            <div class="val"><?= $num($r['bookings']) ?> <span class="gray">/ <?= $num($r['cancelled']) ?></span></div>
+        </div>
+    <?php endforeach; ?>
+
+    <!-- Weekdays -->
+    <a class="dl no-ajax" href="<?= $dl('weekdays') ?>">&#8681; CSV</a>
+    <h2><?= $this->t('Bookings per weekday') ?></h2>
+    <?php $wm = $max($this->weekdays, 'bookings'); foreach ($this->weekdays as $r): ?>
+        <div class="bar-row">
+            <div class="name"><?= $days[(int) $r['day']] ?></div>
+            <div class="track"><div class="fill" style="width: <?= round(100 * $r['bookings'] / $wm, 1) ?>%"></div></div>
+            <div class="val"><?= $num($r['bookings']) ?> <span class="gray">/ <?= $num($r['cancelled']) ?></span></div>
+        </div>
+    <?php endforeach; ?>
+
+    <!-- Cancellations -->
+    <a class="dl no-ajax" href="<?= $dl('cancellations') ?>">&#8681; CSV</a>
+    <h2><?= $this->t('Cancellations by hour') ?></h2>
+    <p class="hint"><?= $this->t('Share of bookings of each hour that were cancelled.') ?></p>
+    <?php foreach ($this->cancellations as $r): $t = $r['bookings'] + $r['cancelled']; $rate = $t ? 100 * $r['cancelled'] / $t : 0; ?>
+        <div class="bar-row">
+            <div class="name"><?= sprintf('%02d:00', $r['hour']) ?></div>
+            <div class="track"><div class="fill c" style="width: <?= round(min(100, $rate * 2), 1) ?>%"></div></div>
+            <div class="val"><?= $num($rate, 1) ?>% <span class="gray">(<?= $num($r['cancelled']) ?>)</span></div>
+        </div>
+    <?php endforeach; ?>
+
+    <!-- Free hours -->
+    <a class="dl no-ajax" href="<?= $dl('free-hours') ?>">&#8681; CSV</a>
+    <h2><?= $this->t('Least used hours') ?></h2>
+    <p class="hint"><?= $this->t('Hours with the most free slots: candidates for promotions, schools or subscriptions.') ?></p>
+    <table class="bordered-table">
+        <tr><th><?= $this->t('Hour') ?></th><th class="right-text"><?= $this->t('Bookings') ?></th><th class="right-text"><?= $this->t('Occupancy (%)') ?></th><th class="right-text"><?= $this->t('Free slots') ?></th></tr>
+        <?php foreach (array_slice($this->freeHours, 0, 6) as $r): ?>
+            <tr><td><?= sprintf('%02d:00', $r['hour']) ?></td><td class="right-text"><?= $num($r['bookings']) ?></td><td class="right-text"><?= $num($r['occupancy'], 1) ?></td><td class="right-text"><?= $num($r['free']) ?></td></tr>
+        <?php endforeach; ?>
+    </table>
+
+    <!-- Top users -->
+    <a class="dl no-ajax" href="<?= $dl('top-users') ?>">&#8681; CSV</a>
+    <h2><?= $this->t('Members with most bookings') ?></h2>
+    <p class="hint"><?= sprintf($this->t('The top 10 members hold %s%% of all bookings of the period.'), $num($this->concentration, 1)) ?></p>
+    <table class="bordered-table">
+        <tr><th><?= $this->t('Name') ?></th><th class="right-text"><?= $this->t('Bookings') ?></th><th class="right-text"><?= $this->t('Days played') ?></th><th class="right-text"><?= $this->t('Share of bookings (%)') ?></th></tr>
+        <?php foreach ($this->topUsers as $r): ?>
+            <tr>
+                <td><a href="<?= $this->url('backend/user/edit', ['uid' => $r['uid']]) ?>"><?= $this->escapeHtml($r['alias']) ?></a></td>
+                <td class="right-text"><?= $num($r['bookings']) ?></td>
+                <td class="right-text"><?= $num($r['days']) ?></td>
+                <td class="right-text"><?= $num($r['share'], 1) ?></td>
+            </tr>
+        <?php endforeach; ?>
+    </table>
+
+    <!-- Members -->
+    <a class="dl no-ajax" href="<?= $dl('new-members') ?>">&#8681; CSV</a>
+    <h2><?= $this->t('New members per month') ?></h2>
+    <?php $nm = $max($this->newMembers, 'members'); foreach ($this->newMembers as $r): ?>
+        <div class="bar-row">
+            <div class="name"><?= $this->escapeHtml($r['month']) ?></div>
+            <div class="track"><div class="fill" style="width: <?= round(100 * $r['members'] / $nm, 1) ?>%"></div></div>
+            <div class="val"><?= $num($r['members']) ?></div>
+        </div>
+    <?php endforeach; ?>
+
+    <a class="dl no-ajax" href="<?= $dl('members-by-status') ?>">&#8681; CSV</a>
+    <h2><?= $this->t('Members by status') ?></h2>
+    <table class="bordered-table">
+        <?php foreach ($this->membersByStatus as $r): ?>
+            <tr><td><?= $this->escapeHtml($r['status']) ?></td><td class="right-text"><?= $num($r['members']) ?></td></tr>
+        <?php endforeach; ?>
+    </table>
+
+    <p class="hint" style="margin-top: 24px;"><?= $this->t('The downloads contain only counts, except "booking data", which includes member names. Handle it according to your personal data policy (Law 1581 of 2012).') ?></p>
+</div>

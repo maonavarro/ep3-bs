@@ -13,6 +13,13 @@ $this->setup(array(
 
     <div class="no-ajax separator-small"></div>
 
+    <div style="margin-bottom: 16px;">
+        <a href="<?= $this->url('backend/dashboard') ?>" class="default-button" style="width: 150px; text-align: left;"><span class="symbolic symbolic-stats"><?= $this->t('Dashboard') ?></span></a>
+        <span class="no-ajax gray" style="margin-left: 16px;">
+            <?= $this->t('Occupancy, cancellations, members and downloadable reports') ?>
+        </span>
+    </div>
+
     <div style="margin-bottom: 8px;">
         <a href="<?= $this->url('backend/user') ?>" class="default-button" style="width: 150px; text-align: left;"><span class="symbolic symbolic-user"><?= $this->t('Users') ?></span></a>
         <span class="no-ajax gray" style="margin-left: 16px;">
