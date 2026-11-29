@@ -12,6 +12,19 @@
         <link type="text/css" rel="stylesheet" href="<?= $this->basePath('css/jquery-ui/jquery-ui.min.css') ?>" media="all">
         <link type="text/css" rel="stylesheet" href="<?= $this->basePath('css/default.min.css') ?>" media="all">
         <link type="text/css" rel="stylesheet" href="<?= $this->basePath('css-client/default.css') ?>" media="all">
+        <?php if ($this->option('client.design', 'classic') == 'modern'): ?>
+            <link type="text/css" rel="stylesheet" href="<?= $this->basePath('css/modern.css') ?>?v=<?= (int) @filemtime(__DIR__ . '/../../../../public/css/modern.css') ?>" media="all">
+            <?php $brandColor = (string) $this->option('client.brand.color'); ?>
+            <?php if (preg_match('/^#[0-9a-fA-F]{6}$/', $brandColor)): ?>
+                <?php
+                    // Readable text on the brand color: white or near black
+                    $rgb = sscanf($brandColor, '#%02x%02x%02x');
+                    $lin = function ($v) { $v /= 255; return $v <= 0.03928 ? $v / 12.92 : pow(($v + 0.055) / 1.055, 2.4); };
+                    $luminance = 0.2126 * $lin($rgb[0]) + 0.7152 * $lin($rgb[1]) + 0.0722 * $lin($rgb[2]);
+                ?>
+                <style> :root { --brand: <?= $brandColor ?>; --brand-ink: <?= $luminance > 0.45 ? '#14201A' : '#FFFFFF' ?>; } </style>
+            <?php endif; ?>
+        <?php endif; ?>
         <?= $this->headLink() ?>
         <?= $this->headTitle($this->option(['client.name.short', 'service.name.full']))->setSeparator(' &middot; ')->setAutoEscape(false) ?>
     </head>

@@ -1,0 +1,154 @@
+/*
+ * Modern look. Loaded after the default styles only when the administrator
+ * enables it (Configuration > Appearance). The brand color comes from the
+ * option "client.brand.color" and is set as --brand by the layout.
+ */
+
+:root {
+    --brand: #1f6b4a;
+    --brand-ink: #FFF;
+    --brand-soft: #E6F2EC;
+    --brand-soft-hover: #CFE6DA;
+    --brand-dark: #14472F;
+    --page: #F3F4F1;
+    --card: #FFF;
+    --text: #1C2420;
+    --muted: #5F6B64;
+    --line: #DDE1DB;
+    --taken: #E4E4E1;
+    --taken-ink: #6B706C;
+    --brand-edge: #A9CDB9;
+    --school: #3B4A57;
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+    :root {
+        --brand-soft: color-mix(in srgb, var(--brand) 14%, white);
+        --brand-soft-hover: color-mix(in srgb, var(--brand) 28%, white);
+        --brand-edge: color-mix(in srgb, var(--brand) 35%, white);
+        --brand-dark: color-mix(in srgb, var(--brand) 70%, black);
+    }
+}
+
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--page);
+}
+
+h1, h2, h3, h4, h5, h6 { font-family: inherit; font-weight: 600; letter-spacing: -0.01em; }
+h2, h3, h4, h5, h6 { color: var(--brand); }
+
+a:link, a:visited { color: var(--brand); }
+a:hover { color: var(--brand-dark); }
+
+/* Header */
+
+#header {
+    height: 75px;
+    padding-bottom: 0;
+    margin-bottom: 16px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--brand);
+    color: var(--brand-ink);
+}
+
+#label { background: transparent; padding-left: 8px; }
+#label-client, #branding { color: rgba(255, 255, 255, 0.75); }
+#label-service { font-weight: 600; }
+#branding a:link, #branding a:visited { color: rgba(255, 255, 255, 0.85); border-bottom-color: rgba(255, 255, 255, 0.4); }
+#topbar { padding-right: 16px; }
+#topbar-separator { background: rgba(255, 255, 255, 0.3); }
+#header .light-gray { color: rgba(255, 255, 255, 0.75); }
+#header a.white:link, #header a.white:visited { color: #FFF; }
+
+@media (max-width: 1024px) {
+    #header { height: auto; padding-bottom: 12px; }
+}
+
+/* Content cards */
+
+.panel,
+.centered-panel {
+    color: var(--text);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(20, 30, 25, 0.06), 0 8px 24px rgba(20, 30, 25, 0.06);
+}
+
+.panel .panel, .centered-panel .panel { box-shadow: none; }
+
+#footer { color: var(--muted); border-top-color: var(--line); }
+#footer a:link, #footer a:visited { color: var(--muted); }
+#footer a:hover { border-bottom-color: var(--muted); }
+
+/* Buttons */
+
+.default-button,
+a.default-button:link,
+a.default-button:visited {
+    padding: 8px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    box-shadow: none;
+}
+
+.default-button:hover,
+a.default-button:hover {
+    color: var(--brand-dark);
+    border-color: var(--brand);
+    background: var(--brand-soft);
+    box-shadow: none;
+}
+
+/* Calendar */
+
+.calendar-table td,
+.calendar-time-table td,
+.calendar-date-table td,
+.calendar-square-table td { border-color: var(--line); }
+
+.calendar-cell { border-radius: 8px; font-size: 11px; }
+
+.cc-over { color: var(--muted); background-color: #F1F2F0; }
+
+a.cc-free:link,
+a.cc-free:visited { color: var(--brand-dark); background-color: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand-edge); }
+a.cc-free:hover { background-color: var(--brand-soft-hover); }
+
+a.cc-own:link,
+a.cc-own:visited { color: var(--brand-ink); background-color: var(--brand); }
+a.cc-own:hover { background-color: var(--brand-dark); }
+
+a.cc-single:link,
+a.cc-single:visited { color: var(--taken-ink); background-color: var(--taken); }
+a.cc-single:hover { background-color: #D6D6D3; }
+
+a.cc-multiple:link,
+a.cc-multiple:visited { color: #FFF; background-color: var(--school); }
+a.cc-multiple:hover { background-color: #2A3640; }
+
+a.cc-conflict:link,
+a.cc-conflict:visited { background-color: var(--school); }
+
+.cc-range-member a { border-color: var(--brand) !important; background-color: var(--brand) !important; }
+.my-highlight { color: var(--brand); }
+.badge { background-color: var(--brand); }
+.badge-label { color: var(--brand); }
+
+/* Links under the content (back button, related pages) sit on the light page */
+
+.links a.white:link,
+.links a.white:visited,
+.links a.unlined:link,
+.links a.unlined:visited { color: var(--text); opacity: 1.0; }
+.links a.white:hover { color: var(--brand); }
+.links .light-gray { color: var(--muted); }
+.links-forth ul { color: var(--muted); }

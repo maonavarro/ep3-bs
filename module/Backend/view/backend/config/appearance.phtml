@@ -1,0 +1,83 @@
+<?php
+
+$this->setup(array(
+    'title' => 'Appearance',
+    'panel' => 'centered-panel',
+    'back' => array(
+        'Configuration' => $this->url('backend/config'),
+    ),
+));
+
+?>
+
+<div>
+    <h1><?= $this->t('Appearance') ?></h1>
+
+    <div class="separator-small"></div>
+
+    <p><?= $this->t('Choose the look of the booking pages and the color of your brand. The color is used in the header, the buttons and the calendar.') ?></p>
+
+    <div class="separator separator-line"></div>
+
+    <form method="post" action="<?= $this->url('backend/config/appearance') ?>">
+        <p>
+            <b><?= $this->t('Design') ?></b><br>
+            <label><input type="radio" name="cf-design" value="modern"<?= $this->design == 'modern' ? ' checked' : '' ?>> <?= $this->t('Modern') ?></label>
+            &nbsp;&nbsp;
+            <label><input type="radio" name="cf-design" value="classic"<?= $this->design == 'classic' ? ' checked' : '' ?>> <?= $this->t('Classic') ?></label>
+        </p>
+
+        <p>
+            <b><?= $this->t('Brand color') ?></b><br>
+            <span class="gray"><?= $this->t('Pick the color with the selector (Chrome has a dropper to take a color from anywhere on the screen, for example from your logo) or type the code, like #1D4F91.') ?></span>
+        </p>
+
+        <p style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <input type="color" id="cf-brand-picker" value="<?= $this->escapeHtmlAttr(strtolower($this->color)) ?>" style="width: 52px; height: 38px; padding: 2px; cursor: pointer;" aria-label="<?= $this->t('Brand color') ?>">
+            <input type="text" id="cf-brand-color" name="cf-brand-color" value="<?= $this->escapeHtmlAttr($this->color) ?>" maxlength="7" spellcheck="false" style="width: 110px; font-family: monospace; text-transform: uppercase;" aria-label="<?= $this->t('Color code') ?>">
+            <span id="cf-brand-preview" style="display: inline-block; padding: 8px 16px; border-radius: 10px; color: #FFF; background: <?= $this->escapeHtmlAttr($this->color) ?>;"><?= $this->t('Preview') ?></span>
+        </p>
+
+        <div class="separator-small"></div>
+
+        <p><input type="submit" value="<?= $this->t('Save') ?>" class="default-button"></p>
+    </form>
+
+    <p class="gray"><?= $this->t('The logo and the name of your club are changed under "Names and text" and in the logo file of your installation.') ?></p>
+</div>
+
+<script>
+(function () {
+    var picker = document.getElementById('cf-brand-picker');
+    var text = document.getElementById('cf-brand-color');
+    var preview = document.getElementById('cf-brand-preview');
+
+    function ink(c) {
+        var n = parseInt(c.slice(1), 16);
+        var lin = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+        var l = 0.2126 * lin(n >> 16) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+        return l > 0.45 ? '#14201A' : '#FFFFFF';
+    }
+
+    function paint(c) {
+        preview.style.background = c;
+        preview.style.color = ink(c);
+    }
+
+    picker.addEventListener('input', function () {
+        text.value = picker.value.toUpperCase();
+        paint(picker.value);
+    });
+
+    text.addEventListener('input', function () {
+        var v = text.value.trim();
+        if (v && v.charAt(0) !== '#') v = '#' + v;
+        if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+            picker.value = v.toLowerCase();
+            paint(v);
+        }
+    });
+
+    paint(text.value);
+})();
+</script>
