@@ -133,13 +133,16 @@ class DashboardService
             $dayCount[(int) $i->format('N')]++;
         }
 
+        $courts = max(1, count($this->rows("SELECT sid FROM bs_squares WHERE status <> 'disabled'")));
+
         $grid = array();
         $hours = array();
         foreach ($rows as $row) {
             $h = (int) $row['h'];
             $d = (int) $row['d'];
             $hours[$h] = true;
-            $grid[$h][$d] = $dayCount[$d] ? round($row['n'] / $dayCount[$d], 2) : 0;
+            // Percent of the bookable slots of that hour that were booked
+            $grid[$h][$d] = $dayCount[$d] ? min(100, round(100 * $row['n'] / ($dayCount[$d] * $courts), 0)) : 0;
         }
         ksort($hours);
         return array('grid' => $grid, 'hours' => array_keys($hours));

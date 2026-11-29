@@ -178,7 +178,7 @@ class DashboardController extends AbstractActionController
 
             if ($export == 'all') {
                 $names = array(
-                    'summary' => 'Summary', 'heatmap' => 'Occupancy map (average bookings per day)', 'monthly' => 'Bookings per month',
+                    'summary' => 'Summary', 'heatmap' => 'Occupancy map (% of slots booked)', 'monthly' => 'Bookings per month',
                     'weekdays' => 'Bookings per weekday', 'cancellations' => 'Cancellations by hour', 'top-users' => 'Members with most bookings',
                     'new-members' => 'New members per month', 'members-by-status' => 'Members by status', 'free-hours' => 'Least used hours',
                 );

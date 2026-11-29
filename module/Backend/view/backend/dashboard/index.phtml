@@ -92,7 +92,7 @@ $max = function (array $rows, $key) {
     <!-- Heatmap -->
     <a class="dl no-ajax" href="<?= $dl('heatmap') ?>">&#8681; CSV</a>
     <h2><?= $this->t('Occupancy map') ?></h2>
-    <p class="hint"><?= $this->t('Average bookings per day for each hour and weekday. Darker means busier; pale cells are hours you could fill.') ?></p>
+    <p class="hint"><?= $this->t('How busy the court is. Each cell is the % of that hour that was booked on that weekday during the period (100% = always booked, 0% = always free). Darker means busier; pale cells are hours you could fill.') ?></p>
     <?php
         $hmax = 0;
         foreach ($this->heatmap['grid'] as $row) { foreach ($row as $v) { $hmax = max($hmax, $v); } }
@@ -105,7 +105,7 @@ $max = function (array $rows, $key) {
             <tr>
                 <th><?= sprintf('%02d:00', $h) ?></th>
                 <?php for ($d = 1; $d <= 7; $d++): $v = isset($this->heatmap['grid'][$h][$d]) ? $this->heatmap['grid'][$h][$d] : 0; $a = $v / $hmax; ?>
-                    <td style="background: rgba(47,125,91,<?= round(0.06 + 0.94 * $a, 2) ?>); color: <?= $a > 0.55 ? '#fff' : '#333' ?>;" title="<?= sprintf('%02d:00 %s: %s', $h, $days[$d], $num($v, 2)) ?>"><?= $num($v, 1) ?></td>
+                    <td style="background: rgba(47,125,91,<?= round(0.06 + 0.94 * $a, 2) ?>); color: <?= $a > 0.55 ? '#fff' : '#333' ?>;" title="<?= sprintf('%02d:00 %s: %s%%', $h, $days[$d], $num($v)) ?>"><?= $num($v) ?>%</td>
                 <?php endfor; ?>
             </tr>
         <?php endforeach; ?>
