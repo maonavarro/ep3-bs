@@ -241,6 +241,15 @@ return array(
                                     ),
                                 ),
                             ),
+                            'appearance' => array(
+                                'type' => 'Literal',
+                                'options' => array(
+                                    'route' => '/appearance',
+                                    'defaults' => array(
+                                        'action' => 'appearance',
+                                    ),
+                                ),
+                            ),
                             'help' => array(
                                 'type' => 'Literal',
                                 'options' => array(

@@ -40,6 +40,20 @@ $this->setup(array(
 
             <tr>
                 <td>
+                    <a href="<?= $this->url('backend/config/appearance') ?>" class="default-button" style="width: 160px; text-align: left;">
+                        <span class="symbolic symbolic-config"><?= $this->t('Appearance') ?></span>
+                    </a>
+                </td>
+
+                <td>
+                    <p class="gray">
+                        <?= $this->t('Choose the look of the booking pages and the color of your brand') ?>
+                    </p>
+                </td>
+            </tr>
+
+            <tr>
+                <td>
                     <a href="<?= $this->url('backend/config/info') ?>" class="default-button" style="width: 160px; text-align: left;">
                         <span class="symbolic symbolic-config"><?= $this->t('Info page') ?></span>
                     </a>

@@ -86,6 +86,40 @@ class ConfigController extends AbstractActionController
         }
     }
 
+    public function appearanceAction()
+    {
+        $this->authorize('admin.config');
+
+        $optionManager = @$this->getServiceLocator()->get('Base\Manager\OptionManager');
+
+        if ($this->getRequest()->isPost()) {
+            $design = $this->params()->fromPost('cf-design') == 'modern' ? 'modern' : 'classic';
+            $color = strtoupper(trim((string) $this->params()->fromPost('cf-brand-color')));
+
+            if ($color !== '' && $color[0] !== '#') {
+                $color = '#' . $color;
+            }
+
+            if (! preg_match('/^#[0-9A-F]{6}$/', $color)) {
+                $this->flashMessenger()->addErrorMessage('The color code is not valid, please use the form #1F6B4A');
+            } else {
+                $optionManager->set('client.design', $design);
+                $optionManager->set('client.brand.color', $color);
+
+                $this->flashMessenger()->addSuccessMessage('Appearance has been saved');
+            }
+
+            return $this->redirect()->toRoute('backend/config/appearance');
+        }
+
+        $color = (string) $optionManager->get('client.brand.color');
+
+        return array(
+            'design' => $optionManager->get('client.design', 'classic') == 'modern' ? 'modern' : 'classic',
+            'color' => preg_match('/^#[0-9A-Fa-f]{6}$/', $color) ? strtoupper($color) : '#1F6B4A',
+        );
+    }
+
     public function helpAction()
     {
         $this->authorize('admin.config');
