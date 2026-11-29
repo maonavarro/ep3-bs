@@ -330,9 +330,12 @@ class SquareValidator extends AbstractService
 
                 $activeBookingsCount = 0;
 
+                /* Optionally, an active booking keeps counting until it has ended (instead of until it starts) */
+                $activeReservationCountsUntil = $square->getMeta('active-until-end') == 'true' ? 'time_end' : 'time_start';
+
                 foreach ($activeBookings as $activeBooking) {
                     foreach ($activeBooking->getExtra('reservations') as $activeReservation) {
-                        $activeReservationDate = new DateTime($activeReservation->get('date') . ' ' . $activeReservation->get('time_start'));
+                        $activeReservationDate = new DateTime($activeReservation->get('date') . ' ' . $activeReservation->get($activeReservationCountsUntil));
 
                         if ($activeReservationDate > new DateTime()) {
                             $activeBookingsCount++;
@@ -343,6 +346,79 @@ class SquareValidator extends AbstractService
                 if ($activeBookingsCount >= $maxActiveBookings) {
                     $bookable = false;
                     $notBookableReason = sprintf($this->t('You can currently only have <b>%s active booking(s)</b> at the same time.'), $maxActiveBookings);
+                }
+            }
+        }
+
+        /* Check for same time cooldown (do not book the same time again within X days) */
+
+        if ($user && $bookable && ! $user->can('calendar.create-single-bookings, calendar.create-subscription-bookings')) {
+            $cooldownDays = (int) $square->getMeta('same-time-cooldown-days', '0');
+
+            if ($cooldownDays > 0) {
+                $requestedDate = new DateTime($dateStart->format('Y-m-d'));
+                $requestedTime = $dateStart->format('H:i');
+
+                $cooldownStart = clone $requestedDate;
+                $cooldownStart->modify('-' . ($cooldownDays - 1) . ' days');
+                $cooldownStart->setTime(0, 0);
+
+                $cooldownEnd = clone $requestedDate;
+                $cooldownEnd->modify('+' . ($cooldownDays - 1) . ' days');
+                $cooldownEnd->setTime(23, 59);
+
+                $cooldownReservations = $this->reservationManager->getInRange($cooldownStart, $cooldownEnd, null, null, false);
+                $cooldownBookings = $cooldownReservations ? $this->bookingManager->getByReservations($cooldownReservations, array(
+                    'uid' => $user->need('uid'),
+                    'sid' => $square->need('sid'),
+                )) : array();
+
+                $conflictDate = null;
+
+                foreach ($cooldownReservations as $cooldownReservation) {
+                    $cooldownBid = $cooldownReservation->need('bid');
+
+                    if (! isset($cooldownBookings[$cooldownBid])) {
+                        continue;
+                    }
+
+                    $cooldownBooking = $cooldownBookings[$cooldownBid];
+
+                    if ($cooldownBooking->need('uid') != $user->need('uid') ||
+                        $cooldownBooking->need('sid') != $square->need('sid') ||
+                        $cooldownBooking->need('status') == 'cancelled') {
+                        continue;
+                    }
+
+                    if (substr($cooldownReservation->need('time_start'), 0, 5) != $requestedTime) {
+                        continue;
+                    }
+
+                    $reservationDate = new DateTime($cooldownReservation->need('date'));
+
+                    /* The same day is already covered by the capacity check */
+                    if ($reservationDate == $requestedDate) {
+                        continue;
+                    }
+
+                    if (! $conflictDate || $reservationDate > $conflictDate) {
+                        $conflictDate = $reservationDate;
+                    }
+                }
+
+                if ($conflictDate) {
+                    $bookable = false;
+
+                    $nextPossibleDate = clone $conflictDate;
+                    $nextPossibleDate->modify('+' . $cooldownDays . ' days');
+
+                    if ($conflictDate < $requestedDate) {
+                        $notBookableReason = sprintf($this->t('You already booked this time on %s. To give other players a chance, you can book this same time again from <b>%s</b>.'),
+                            $conflictDate->format($this->t('Y-m-d')), $nextPossibleDate->format($this->t('Y-m-d')));
+                    } else {
+                        $notBookableReason = sprintf($this->t('You already booked this time on %s. To give other players a chance, the same time can only be booked once every %s days.'),
+                            $conflictDate->format($this->t('Y-m-d')), $cooldownDays);
+                    }
                 }
             }
         }

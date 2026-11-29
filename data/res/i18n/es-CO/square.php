@@ -135,4 +135,6 @@ return [
     'and email address' => 'y correo electrónico',
     'and phone number' => 'y teléfono',
 
+    'You already booked this time on %s. To give other players a chance, you can book this same time again from <b>%s</b>.' => 'Ya reservaste este mismo horario el %s. Para darle oportunidad a otros jugadores, podrás reservar esta misma hora de nuevo a partir del <b>%s</b>.',
+    'You already booked this time on %s. To give other players a chance, the same time can only be booked once every %s days.' => 'Ya tienes este mismo horario reservado el %s. Para darle oportunidad a otros jugadores, la misma hora solo se puede reservar una vez cada %s días.',
 ];

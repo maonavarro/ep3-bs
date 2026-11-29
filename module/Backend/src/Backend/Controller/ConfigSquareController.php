@@ -72,6 +72,8 @@ class ConfigSquareController extends AbstractActionController
                 $square->set('min_range_book', (float) $editData['cf-min-range-book'] * 60);
                 $square->set('range_book', (float) $editData['cf-range-book'] * 60 * 60 * 24);
                 $square->set('max_active_bookings', $editData['cf-max-active-bookings']);
+                $square->setMeta('active-until-end', $editData['cf-active-until-end'] ? 'true' : 'false');
+                $square->setMeta('same-time-cooldown-days', (string) (int) $editData['cf-same-time-cooldown-days']);
                 $square->set('range_cancel', $editData['cf-range-cancel'] * 60 * 60);
 	            $square->setMeta('label.free', $editData['cf-label-free'], $locale);
 
@@ -115,6 +117,8 @@ class ConfigSquareController extends AbstractActionController
                     'cf-min-range-book' => round($square->get('min_range_book') / 60),
                     'cf-range-book' => round($square->get('range_book') / 60 / 60 / 24),
                     'cf-max-active-bookings' => $square->get('max_active_bookings'),
+                    'cf-active-until-end' => $square->getMeta('active-until-end', 'false') == 'true',
+                    'cf-same-time-cooldown-days' => (int) $square->getMeta('same-time-cooldown-days', '0'),
                     'cf-range-cancel' => round($square->get('range_cancel') / 60 / 60, 2),
 	                'cf-label-free' => $square->getMeta('label.free'),
                 ));
@@ -135,6 +139,8 @@ class ConfigSquareController extends AbstractActionController
                     'cf-min-range-book' => 0,
                     'cf-range-book' => 56,
                     'cf-max-active-bookings' => 0,
+                    'cf-active-until-end' => false,
+                    'cf-same-time-cooldown-days' => 0,
                     'cf-range-cancel' => 24,
                 ));
             }

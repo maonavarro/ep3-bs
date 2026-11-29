@@ -417,4 +417,8 @@ return [
     'Note: The price "%s" is invalid - Format: %s' => 'Hinweis: Der Preis "%s" ist ungültig - Format: %s',
     'Note: The minutes value "%s" is invalid' => 'Hinweis: Die Minutenangabe "%s" ist ungültig',
 
+    'Active booking counts until it ends' => 'Aktive Buchung zählt bis zum Ende',
+    'If checked, a booking keeps counting for the limit above until it has ended (not only until it starts)' => 'Wenn aktiviert, zählt eine Buchung für das obige Limit, bis sie beendet ist (nicht nur bis zum Beginn)',
+    'Same time again' => 'Gleiche Uhrzeit erneut',
+    'Users may only book the same start time on this square once within this number of days.<br>Set to 0 to disable. Does not apply to admins.' => 'Benutzer dürfen dieselbe Startzeit auf diesem Platz nur einmal innerhalb dieser Anzahl von Tagen buchen.<br>0 zum Deaktivieren. Gilt nicht für Administratoren.',
 ];
