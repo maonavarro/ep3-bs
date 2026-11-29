@@ -118,9 +118,19 @@ class DashboardController extends AbstractActionController
         return $response;
     }
 
+    protected function requireAdmin()
+    {
+        $user = $this->authorize();
+
+        if ($user->need('status') != 'admin') {
+            throw new \RuntimeException('You have no permission for this');
+        }
+    }
+
     public function indexAction()
     {
-        $this->authorize('admin.booking');
+        // The dashboard is for the administrator profile only
+        $this->requireAdmin();
 
         $db = @$this->getServiceLocator()->get('Zend\Db\Adapter\Adapter');
 
@@ -157,8 +167,6 @@ class DashboardController extends AbstractActionController
             $exports = $this->getExports($service);
 
             if ($export == 'bookings') {
-                // Names of members: administrators of users only
-                $this->authorize('admin.user');
                 $detail = $service->getBookingDetail();
                 $rows = array();
                 foreach ($detail as $r) {
@@ -188,7 +196,6 @@ class DashboardController extends AbstractActionController
             return $this->redirect()->toRoute('backend/dashboard');
         }
 
-        $user = $this->getServiceLocator()->get('User\Manager\UserSessionManager')->getSessionUser();
         $loginLog = @$this->getServiceLocator()->get('User\Manager\LoginLogManager');
 
         return array(
@@ -206,7 +213,7 @@ class DashboardController extends AbstractActionController
             'membersByStatus' => $service->getMembersByStatus(),
             'freeHours' => $service->getFreeHours(),
             'flagged' => count($loginLog->getFlagged()),
-            'canSeeNames' => $user && $user->can('admin.user'),
+            'canSeeNames' => true,
         );
     }
 
