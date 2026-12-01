@@ -5,36 +5,38 @@
  */
 
 :root {
-    --brand: #1f6b4a;
-    --brand-ink: #FFF;
-    --brand-soft: #EDF5F0;
-    --brand-soft-hover: #DDEDE4;
-    --brand-dark: #14472F;
-    --page: #F4F6F5;
-    --card: #FFF;
-    --text: #1F2A25;
-    --muted: #66736C;
-    --line: #E1E6E2;
-    --line-soft: #EBEEEB;
-    --taken: #F0F1F0;
-    --taken-hover: #E6E8E6;
-    --taken-ink: #7A857F;
-    --brand-edge: #BBD8C8;
-    --school: #3B4A57;
-    --school-bg: #E0E8EF;
-    --school-bg-hover: #D2DEE8;
-    --school-ink: #33495C;
-    --shadow: 0 1px 2px rgba(16, 24, 20, 0.04), 0 10px 30px rgba(16, 24, 20, 0.05);
-    --link: var(--brand);
-    --field: #FFF;
+    --brand: #B7E319;
+    --brand-ink: #17212E;
+    --brand-soft: #F1F8CF;
+    --brand-soft-hover: #E6F2A8;
+    --brand-edge: #CDE85E;
+    --brand-dark: #4B6200;
+    --head: #17212E;
+    --head-2: #223044;
+    --head-ink: #FFFFFF;
+    --page: #EEF1F5;
+    --card: #FFFFFF;
+    --field: #FFFFFF;
+    --text: #141B26;
+    --muted: #566377;
+    --line: #D8DEE7;
+    --line-soft: #E4E9F0;
+    --taken: #E4E8EF;
+    --taken-hover: #D9DFE9;
+    --taken-ink: #5B6678;
+    --school-bg: #17212E;
+    --school-bg-hover: #25344A;
+    --school-ink: #FFFFFF;
+    --link: #2B5FC9;
+    --shadow: 0 1px 2px rgba(20, 30, 50, 0.05), 0 10px 30px rgba(20, 30, 50, 0.07);
 }
 
 @supports (color: color-mix(in srgb, red, blue)) {
     :root {
-        --brand-soft: color-mix(in srgb, var(--brand) 9%, white);
-        --brand-soft-hover: color-mix(in srgb, var(--brand) 19%, white);
-        --brand-edge: color-mix(in srgb, var(--brand) 28%, white);
-        --brand-dark: color-mix(in srgb, var(--brand) 70%, black);
+        --brand-soft: color-mix(in srgb, var(--brand) 20%, white);
+        --brand-soft-hover: color-mix(in srgb, var(--brand) 34%, white);
+        --brand-edge: color-mix(in srgb, var(--brand) 62%, white);
+        --brand-dark: color-mix(in srgb, var(--brand) 38%, black);
     }
 }
 
@@ -46,7 +48,7 @@ body {
 }
 
 h1, h2, h3, h4, h5, h6 { font-family: inherit; font-weight: 600; letter-spacing: -0.01em; }
-h2, h3, h4, h5, h6 { color: var(--link); }
+h2, h3, h4, h5, h6 { color: var(--text); }
 
 a:link, a:visited { color: var(--link); }
 a:hover { color: var(--brand-dark); }
@@ -59,8 +61,8 @@ a:hover { color: var(--brand-dark); }
     margin-bottom: 16px;
     border: 0;
     border-radius: 18px;
-    background: var(--brand);
-    color: var(--brand-ink);
+    background: var(--head);
+    color: var(--head-ink);
     box-shadow: var(--shadow);
 }
 
@@ -74,7 +76,7 @@ a:hover { color: var(--brand-dark); }
 #header a.white:link, #header a.white:visited { color: #FFF; }
 
 @supports (color: color-mix(in srgb, red, blue)) {
-    #header { background: linear-gradient(120deg, var(--brand) 0%, color-mix(in srgb, var(--brand) 82%, #04140C) 100%); }
+    #header { background: linear-gradient(120deg, var(--head) 0%, var(--head-2) 100%); }
 }
 
 @media (max-width: 1024px) {
@@ -145,23 +147,23 @@ a.cc-free:hover { background-color: var(--brand-soft-hover); }
 
 a.cc-own:link,
 a.cc-own:visited { color: var(--brand-ink); background-color: var(--brand); }
-a.cc-own:hover { background-color: var(--brand-dark); }
+a.cc-own:hover { background-color: var(--brand); filter: brightness(0.93); }
 
 a.cc-single:link,
 a.cc-single:visited { color: var(--taken-ink); background-color: var(--taken); }
 a.cc-single:hover { background-color: var(--taken-hover); }
 
 a.cc-multiple:link,
-a.cc-multiple:visited { color: var(--school-ink); background-color: var(--school-bg); font-weight: 600; letter-spacing: .02em; }
+a.cc-multiple:visited { color: var(--school-ink); background-color: var(--school-bg); font-weight: 600; letter-spacing: .04em; }
 a.cc-multiple:hover { background-color: var(--school-bg-hover); }
 
 a.cc-conflict:link,
 a.cc-conflict:visited { color: var(--school-ink); background-color: var(--school-bg); }
 
-.cc-range-member a { border-color: var(--brand) !important; background-color: var(--brand) !important; }
-.my-highlight { color: var(--link); }
-.badge { background-color: var(--brand); }
-.badge-label { color: var(--link); }
+.cc-range-member a { color: var(--brand-ink) !important; border-color: var(--brand) !important; background-color: var(--brand) !important; }
+.my-highlight { color: var(--brand-dark); font-weight: 600; }
+.badge { color: var(--brand-ink); background-color: var(--brand); }
+.badge-label { color: var(--text); }
 
 /* Links under the content (back button, related pages) sit on the light page */
 
@@ -203,36 +205,37 @@ a.cc-conflict:visited { color: var(--school-ink); background-color: var(--school
 
 :root[data-theme="dark"] {
     color-scheme: dark;
-    --page: #0D1114;
-    --card: #151B1F;
-    --field: #1B2328;
-    --text: #DCE3DF;
-    --muted: #8A9791;
-    --line: #242E34;
-    --line-soft: #1E272C;
-    --taken: #1A2126;
-    --taken-hover: #232C32;
-    --taken-ink: #7E8A85;
-    --school-bg: #243441;
-    --school-bg-hover: #2D4050;
-    --school-ink: #B4C5D3;
-    --link: #8FD3B0;
-    --brand-soft: #1B2B24;
-    --brand-soft-hover: #22372E;
-    --brand-edge: #2F5242;
-    --brand-dark: #A8E0C2;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 30px rgba(0, 0, 0, 0.35);}
+    --head: #121821;
+    --head-2: #1B2431;
+    --page: #0A0E14;
+    --card: #121821;
+    --field: #18202B;
+    --text: #E8EDF4;
+    --muted: #8E9BB0;
+    --line: #212B38;
+    --line-soft: #1B2430;
+    --taken: #18202B;
+    --taken-hover: #212B38;
+    --taken-ink: #8593A8;
+    --school-bg: #31445C;
+    --school-bg-hover: #3B5270;
+    --school-ink: #E1ECFA;
+    --link: #8DB4FF;
+    --brand-soft: #222E0E;
+    --brand-soft-hover: #2C3B12;
+    --brand-edge: #4A6314;
+    --brand-dark: #D4F55F;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 30px rgba(0, 0, 0, 0.35);
+}
 
 @supports (color: color-mix(in srgb, red, blue)) {
     :root[data-theme="dark"] {
-        --link: color-mix(in srgb, var(--brand) 45%, white);
-        --brand-soft: color-mix(in srgb, var(--brand) 18%, #151B1F);
-        --brand-soft-hover: color-mix(in srgb, var(--brand) 30%, #151B1F);
-        --brand-edge: color-mix(in srgb, var(--brand) 42%, #151B1F);
-        --brand-dark: color-mix(in srgb, var(--brand) 35%, white);
+        --brand-soft: color-mix(in srgb, var(--brand) 16%, #121821);
+        --brand-soft-hover: color-mix(in srgb, var(--brand) 26%, #121821);
+        --brand-edge: color-mix(in srgb, var(--brand) 38%, #121821);
+        --brand-dark: color-mix(in srgb, var(--brand) 78%, white);
     }
 }
-
 
 [data-theme="dark"] input[type="text"],
 [data-theme="dark"] input[type="password"],
