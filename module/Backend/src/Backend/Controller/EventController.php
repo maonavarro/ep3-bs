@@ -202,7 +202,7 @@ class EventController extends AbstractActionController
 
     public function statsAction()
     {
-        $this->authorize('admin.event');
+        $sessionUser = $this->authorize('admin.event');
 
         $db = @$this->getServiceLocator()->get('Zend\Db\Adapter\Adapter');
 
@@ -211,6 +211,7 @@ class EventController extends AbstractActionController
 
         return array(
             'stats' => $stats,
+            'sessionUser' => $sessionUser,
         );
     }
 
