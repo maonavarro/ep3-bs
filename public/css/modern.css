@@ -7,27 +7,33 @@
 :root {
     --brand: #1f6b4a;
     --brand-ink: #FFF;
-    --brand-soft: #E6F2EC;
-    --brand-soft-hover: #CFE6DA;
+    --brand-soft: #EDF5F0;
+    --brand-soft-hover: #DDEDE4;
     --brand-dark: #14472F;
-    --page: #F3F4F1;
+    --page: #F4F6F5;
     --card: #FFF;
-    --text: #1C2420;
-    --muted: #5F6B64;
-    --line: #DDE1DB;
-    --taken: #E4E4E1;
-    --taken-ink: #6B706C;
-    --brand-edge: #A9CDB9;
+    --text: #1F2A25;
+    --muted: #66736C;
+    --line: #E1E6E2;
+    --line-soft: #EBEEEB;
+    --taken: #EEF1EE;
+    --taken-hover: #E3E8E4;
+    --taken-ink: #7A857F;
+    --brand-edge: #BBD8C8;
     --school: #3B4A57;
+    --school-bg: #E0E8EF;
+    --school-bg-hover: #D2DEE8;
+    --school-ink: #33495C;
+    --shadow: 0 1px 2px rgba(16, 24, 20, 0.04), 0 10px 30px rgba(16, 24, 20, 0.05);
     --link: var(--brand);
     --field: #FFF;
 }
 
 @supports (color: color-mix(in srgb, red, blue)) {
     :root {
-        --brand-soft: color-mix(in srgb, var(--brand) 14%, white);
-        --brand-soft-hover: color-mix(in srgb, var(--brand) 28%, white);
-        --brand-edge: color-mix(in srgb, var(--brand) 35%, white);
+        --brand-soft: color-mix(in srgb, var(--brand) 9%, white);
+        --brand-soft-hover: color-mix(in srgb, var(--brand) 19%, white);
+        --brand-edge: color-mix(in srgb, var(--brand) 28%, white);
         --brand-dark: color-mix(in srgb, var(--brand) 70%, black);
     }
 }
@@ -52,9 +58,10 @@ a:hover { color: var(--brand-dark); }
     padding-bottom: 0;
     margin-bottom: 16px;
     border: 0;
-    border-radius: 16px;
+    border-radius: 18px;
     background: var(--brand);
     color: var(--brand-ink);
+    box-shadow: var(--shadow);
 }
 
 #label { background: transparent; padding-left: 8px; }
@@ -65,6 +72,10 @@ a:hover { color: var(--brand-dark); }
 #topbar-separator { background: rgba(255, 255, 255, 0.3); }
 #header .light-gray { color: rgba(255, 255, 255, 0.75); }
 #header a.white:link, #header a.white:visited { color: #FFF; }
+
+@supports (color: color-mix(in srgb, red, blue)) {
+    #header { background: linear-gradient(120deg, var(--brand) 0%, color-mix(in srgb, var(--brand) 82%, #04140C) 100%); }
+}
 
 @media (max-width: 1024px) {
     #header { height: auto; padding-bottom: 12px; }
@@ -81,9 +92,9 @@ a:hover { color: var(--brand-dark); }
 .centered-panel {
     color: var(--text);
     background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    box-shadow: 0 1px 2px rgba(20, 30, 25, 0.06), 0 8px 24px rgba(20, 30, 25, 0.06);
+    border: 1px solid var(--line-soft);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
 }
 
 .panel .panel, .centered-panel .panel { box-shadow: none; }
@@ -120,11 +131,11 @@ a.default-button:hover {
 .calendar-table td,
 .calendar-time-table td,
 .calendar-date-table td,
-.calendar-square-table td { border-color: var(--line); }
+.calendar-square-table td { border-color: var(--line-soft); }
 
-.calendar-cell { border-radius: 8px; font-size: 11px; }
+.calendar-cell { border-radius: 10px; font-size: 11.5px; padding-top: 11px; padding-bottom: 11px; transition: background-color .15s ease, box-shadow .15s ease; }
 
-.cc-over { color: var(--muted); background-color: #F1F2F0; }
+.cc-over { color: #9AA59F; background-color: transparent; }
 
 a.cc-free:link,
 a.cc-free:visited { color: var(--brand-dark); background-color: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand-edge); }
@@ -136,14 +147,14 @@ a.cc-own:hover { background-color: var(--brand-dark); }
 
 a.cc-single:link,
 a.cc-single:visited { color: var(--taken-ink); background-color: var(--taken); }
-a.cc-single:hover { background-color: #D6D6D3; }
+a.cc-single:hover { background-color: var(--taken-hover); }
 
 a.cc-multiple:link,
-a.cc-multiple:visited { color: #FFF; background-color: var(--school); }
-a.cc-multiple:hover { background-color: #2A3640; }
+a.cc-multiple:visited { color: var(--school-ink); background-color: var(--school-bg); font-weight: 600; letter-spacing: .02em; }
+a.cc-multiple:hover { background-color: var(--school-bg-hover); }
 
 a.cc-conflict:link,
-a.cc-conflict:visited { background-color: var(--school); }
+a.cc-conflict:visited { color: var(--school-ink); background-color: var(--school-bg); }
 
 .cc-range-member a { border-color: var(--brand) !important; background-color: var(--brand) !important; }
 .my-highlight { color: var(--link); }
@@ -190,34 +201,36 @@ a.cc-conflict:visited { background-color: var(--school); }
 
 :root[data-theme="dark"] {
     color-scheme: dark;
-    --page: #121618;
-    --card: #1C2226;
-    --field: #242C31;
-    --text: #E4E9E6;
-    --muted: #9BA7A1;
-    --line: #2F393E;
-    --taken: #2A3237;
-    --taken-ink: #A9B2AD;
-    --school: #51687A;
+    --page: #0D1114;
+    --card: #151B1F;
+    --field: #1B2328;
+    --text: #DCE3DF;
+    --muted: #8A9791;
+    --line: #242E34;
+    --line-soft: #1E272C;
+    --taken: #1A2126;
+    --taken-hover: #232C32;
+    --taken-ink: #7E8A85;
+    --school-bg: #243441;
+    --school-bg-hover: #2D4050;
+    --school-ink: #B4C5D3;
     --link: #8FD3B0;
-    --brand-soft: #1F3329;
-    --brand-soft-hover: #28453A;
-    --brand-edge: #3C6652;
+    --brand-soft: #1B2B24;
+    --brand-soft-hover: #22372E;
+    --brand-edge: #2F5242;
     --brand-dark: #A8E0C2;
-}
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 30px rgba(0, 0, 0, 0.35);}
 
 @supports (color: color-mix(in srgb, red, blue)) {
     :root[data-theme="dark"] {
         --link: color-mix(in srgb, var(--brand) 45%, white);
-        --brand-soft: color-mix(in srgb, var(--brand) 24%, #1C2226);
-        --brand-soft-hover: color-mix(in srgb, var(--brand) 38%, #1C2226);
-        --brand-edge: color-mix(in srgb, var(--brand) 55%, #1C2226);
+        --brand-soft: color-mix(in srgb, var(--brand) 18%, #151B1F);
+        --brand-soft-hover: color-mix(in srgb, var(--brand) 30%, #151B1F);
+        --brand-edge: color-mix(in srgb, var(--brand) 42%, #151B1F);
         --brand-dark: color-mix(in srgb, var(--brand) 35%, white);
     }
 }
 
-[data-theme="dark"] .panel,
-[data-theme="dark"] .centered-panel { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.35); }
 
 [data-theme="dark"] input[type="text"],
 [data-theme="dark"] input[type="password"],
@@ -264,8 +277,7 @@ a.cc-conflict:visited { background-color: var(--school); }
 [data-theme="dark"] .tabs-panel a:link,
 [data-theme="dark"] .tabs-panel a:visited { color: var(--text); background: var(--card); }
 
-[data-theme="dark"] .cc-over { color: #6F7B75; background-color: #1F2529; }
-[data-theme="dark"] a.cc-single:hover { background-color: #343E44; }
+[data-theme="dark"] .cc-over { color: #55615B; background-color: transparent; }
 [data-theme="dark"] .calendar-scroll-hint { color: var(--muted); }
 
 /* jQuery UI (date picker, dialogs) */
