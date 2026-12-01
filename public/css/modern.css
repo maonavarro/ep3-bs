@@ -5,38 +5,39 @@
  */
 
 :root {
-    --brand: #B7E319;
-    --brand-ink: #17212E;
-    --brand-soft: #F1F8CF;
-    --brand-soft-hover: #E6F2A8;
-    --brand-edge: #CDE85E;
-    --brand-dark: #4B6200;
-    --head: #17212E;
-    --head-2: #223044;
+    --brand: #1F6B4A;
+    --brand-ink: #FFFFFF;
+    --brand-soft: #EEF4F0;
+    --brand-soft-hover: #DFEBE4;
+    --brand-edge: #B9CFC3;
+    --brand-dark: #1F6B4A;
+    --head: #1E2421;
+    --head-2: #1E2421;
     --head-ink: #FFFFFF;
-    --page: #EEF1F5;
+    --page: #F4F4F2;
     --card: #FFFFFF;
     --field: #FFFFFF;
-    --text: #141B26;
-    --muted: #566377;
-    --line: #D8DEE7;
-    --line-soft: #E4E9F0;
-    --taken: #E4E8EF;
-    --taken-hover: #D9DFE9;
-    --taken-ink: #5B6678;
-    --school-bg: #17212E;
-    --school-bg-hover: #25344A;
+    --text: #1C1F1D;
+    --muted: #6A706C;
+    --line: #D9DBD7;
+    --line-soft: #E6E7E4;
+    --free: #FFFFFF;
+    --taken: #ECECE9;
+    --taken-hover: #E2E2DF;
+    --taken-ink: #6A706C;
+    --school-bg: #3A403C;
+    --school-bg-hover: #2C312E;
     --school-ink: #FFFFFF;
-    --link: #2B5FC9;
-    --shadow: 0 1px 2px rgba(20, 30, 50, 0.05), 0 10px 30px rgba(20, 30, 50, 0.07);
+    --link: #1F6B4A;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
 @supports (color: color-mix(in srgb, red, blue)) {
     :root {
-        --brand-soft: color-mix(in srgb, var(--brand) 20%, white);
-        --brand-soft-hover: color-mix(in srgb, var(--brand) 34%, white);
-        --brand-edge: color-mix(in srgb, var(--brand) 62%, white);
-        --brand-dark: color-mix(in srgb, var(--brand) 38%, black);
+        --brand-soft: color-mix(in srgb, var(--brand) 8%, white);
+        --brand-soft-hover: color-mix(in srgb, var(--brand) 16%, white);
+        --brand-edge: color-mix(in srgb, var(--brand) 35%, white);
+        --brand-dark: color-mix(in srgb, var(--brand) 85%, black);
     }
 }
 
@@ -60,7 +61,7 @@ a:hover { color: var(--brand-dark); }
     padding-bottom: 0;
     margin-bottom: 16px;
     border: 0;
-    border-radius: 18px;
+    border-radius: 8px;
     background: var(--head);
     color: var(--head-ink);
     box-shadow: var(--shadow);
@@ -74,10 +75,6 @@ a:hover { color: var(--brand-dark); }
 #topbar-separator { background: rgba(255, 255, 255, 0.3); }
 #header .light-gray { color: rgba(255, 255, 255, 0.75); }
 #header a.white:link, #header a.white:visited { color: #FFF; }
-
-@supports (color: color-mix(in srgb, red, blue)) {
-    #header { background: linear-gradient(120deg, var(--head) 0%, var(--head-2) 100%); }
-}
 
 @media (max-width: 1024px) {
     #header { height: auto; padding-bottom: 12px; }
@@ -95,7 +92,7 @@ a:hover { color: var(--brand-dark); }
     color: var(--text);
     background: var(--card);
     border: 1px solid var(--line-soft);
-    border-radius: 16px;
+    border-radius: 8px;
     box-shadow: var(--shadow);
 }
 
@@ -115,7 +112,7 @@ a.default-button:visited {
     font-size: 13px;
     color: var(--text);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 6px;
     background: var(--card);
     box-shadow: none;
 }
@@ -137,13 +134,13 @@ a.default-button:hover {
 .calendar-table,
 .calendar-table * { border-color: var(--line-soft); }
 
-.calendar-cell { border-radius: 10px; font-size: 11.5px; padding-top: 11px; padding-bottom: 11px; transition: background-color .15s ease, box-shadow .15s ease; }
+.calendar-cell { border-radius: 4px; font-size: 11.5px; padding-top: 11px; padding-bottom: 11px; transition: background-color .15s ease, box-shadow .15s ease; }
 
 .cc-over { color: #9AA59F; background-color: transparent; }
 
 a.cc-free:link,
-a.cc-free:visited { color: var(--brand-dark); background-color: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand-edge); }
-a.cc-free:hover { background-color: var(--brand-soft-hover); }
+a.cc-free:visited { color: var(--brand-dark); background-color: var(--free); box-shadow: inset 0 0 0 1px var(--line); }
+a.cc-free:hover { background-color: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand-edge); }
 
 a.cc-own:link,
 a.cc-own:visited { color: var(--brand-ink); background-color: var(--brand); }
@@ -154,7 +151,7 @@ a.cc-single:visited { color: var(--taken-ink); background-color: var(--taken); }
 a.cc-single:hover { background-color: var(--taken-hover); }
 
 a.cc-multiple:link,
-a.cc-multiple:visited { color: var(--school-ink); background-color: var(--school-bg); font-weight: 600; letter-spacing: .04em; }
+a.cc-multiple:visited { color: var(--school-ink); background-color: var(--school-bg); font-weight: 600; letter-spacing: .03em; }
 a.cc-multiple:hover { background-color: var(--school-bg-hover); }
 
 a.cc-conflict:link,
@@ -205,34 +202,35 @@ a.cc-conflict:visited { color: var(--school-ink); background-color: var(--school
 
 :root[data-theme="dark"] {
     color-scheme: dark;
-    --head: #121821;
-    --head-2: #1B2431;
-    --page: #0A0E14;
-    --card: #121821;
-    --field: #18202B;
-    --text: #E8EDF4;
-    --muted: #8E9BB0;
-    --line: #212B38;
-    --line-soft: #1B2430;
-    --taken: #18202B;
-    --taken-hover: #212B38;
-    --taken-ink: #8593A8;
-    --school-bg: #31445C;
-    --school-bg-hover: #3B5270;
-    --school-ink: #E1ECFA;
-    --link: #8DB4FF;
-    --brand-soft: #222E0E;
-    --brand-soft-hover: #2C3B12;
-    --brand-edge: #4A6314;
-    --brand-dark: #D4F55F;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 30px rgba(0, 0, 0, 0.35);
+    --head: #181C1A;
+    --head-2: #181C1A;
+    --page: #0F1211;
+    --card: #171B19;
+    --field: #1D2220;
+    --text: #E6E8E5;
+    --muted: #9AA19C;
+    --line: #2A302D;
+    --line-soft: #222826;
+    --free: #171B19;
+    --taken: #1F2422;
+    --taken-hover: #272D2A;
+    --taken-ink: #8F9691;
+    --school-bg: #3A423E;
+    --school-bg-hover: #454E49;
+    --school-ink: #F0F2EF;
+    --link: #7FC4A0;
+    --brand-soft: #1B2A22;
+    --brand-soft-hover: #22352B;
+    --brand-edge: #2F5A44;
+    --brand-dark: #7FC4A0;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
 @supports (color: color-mix(in srgb, red, blue)) {
     :root[data-theme="dark"] {
-        --brand-soft: color-mix(in srgb, var(--brand) 16%, #121821);
-        --brand-soft-hover: color-mix(in srgb, var(--brand) 26%, #121821);
-        --brand-edge: color-mix(in srgb, var(--brand) 38%, #121821);
+        --brand-soft: color-mix(in srgb, var(--brand) 14%, #171B19);
+        --brand-soft-hover: color-mix(in srgb, var(--brand) 24%, #171B19);
+        --brand-edge: color-mix(in srgb, var(--brand) 40%, #171B19);
         --brand-dark: color-mix(in srgb, var(--brand) 78%, white);
     }
 }
