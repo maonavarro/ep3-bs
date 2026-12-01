@@ -82,4 +82,12 @@ $isAdmin = $this->sessionUser->need('status') == 'admin';
     .admin-menu-links { margin-top: 3px !important; font-size: 12px; }
     .admin-menu-links a:link, .admin-menu-links a:visited { text-decoration: none; border-bottom: 1px dotted currentColor; }
     .admin-menu-links span { margin: 0 4px; color: #999; }
+
+    @media (max-width: 700px) {
+        .admin-menu, .admin-menu tbody, .admin-menu tr, .admin-menu td { display: block; width: auto !important; max-width: 100%; margin-left: 0 !important; margin-right: 0 !important; box-sizing: border-box; }
+        .admin-menu tr { padding: 10px 0; border-bottom: 1px solid #E5E5E2; }
+        .admin-menu tr:last-child { border-bottom: none; }
+        .admin-menu td { padding: 3px 0; }
+        .admin-menu .default-button { display: block; width: 100% !important; box-sizing: border-box; }
+    }
 </style>

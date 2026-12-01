@@ -99,11 +99,30 @@
     function updateAdminbox()
     {
         if (adminbox) {
+            var margin = 8;
+            var viewportWidth = $(window).width();
+
+            // Never wider than the screen (small phones in portrait mode)
+            adminbox.css({
+                "max-width": Math.max(viewportWidth - margin * 2, 200),
+                "box-sizing": "border-box"
+            });
+
             adminbox.position({
                 "my": "center top+8",
                 "at": "center bottom",
                 "of": adminboxLink
             });
+
+            // Keep the box inside the visible area horizontally
+            var left = adminbox.offset().left;
+            var right = left + adminbox.outerWidth();
+
+            if (left < margin) {
+                adminbox.css("left", (parseFloat(adminbox.css("left")) || 0) + (margin - left));
+            } else if (right > viewportWidth - margin) {
+                adminbox.css("left", (parseFloat(adminbox.css("left")) || 0) - (right - (viewportWidth - margin)));
+            }
         }
     }
 
