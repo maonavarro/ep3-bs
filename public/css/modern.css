@@ -16,8 +16,8 @@
     --muted: #66736C;
     --line: #E1E6E2;
     --line-soft: #EBEEEB;
-    --taken: #EEF1EE;
-    --taken-hover: #E3E8E4;
+    --taken: #F0F1F0;
+    --taken-hover: #E6E8E6;
     --taken-ink: #7A857F;
     --brand-edge: #BBD8C8;
     --school: #3B4A57;
@@ -132,6 +132,8 @@ a.default-button:hover {
 .calendar-time-table td,
 .calendar-date-table td,
 .calendar-square-table td { border-color: var(--line-soft); }
+.calendar-table,
+.calendar-table * { border-color: var(--line-soft); }
 
 .calendar-cell { border-radius: 10px; font-size: 11.5px; padding-top: 11px; padding-bottom: 11px; transition: background-color .15s ease, box-shadow .15s ease; }
 
