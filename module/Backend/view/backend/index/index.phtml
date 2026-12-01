@@ -6,6 +6,8 @@ $this->setup(array(
     'back' => true,
 ));
 
+$isAdmin = $this->sessionUser->need('status') == 'admin';
+
 ?>
 
 <div>
@@ -13,54 +15,71 @@ $this->setup(array(
 
     <div class="no-ajax separator-small"></div>
 
-    <?php if ($this->sessionUser->need('status') == 'admin'): ?>
-    <div style="margin-bottom: 16px;">
-        <a href="<?= $this->url('backend/dashboard') ?>" class="default-button" style="width: 150px; text-align: left;"><span class="symbolic symbolic-stats"><?= $this->t('Dashboard') ?></span></a>
-        <span class="no-ajax gray" style="margin-left: 16px;">
-            <?= $this->t('Occupancy, cancellations, members and downloadable reports') ?>
-        </span>
-    </div>
-    <?php endif; ?>
+    <table class="default-table middle-table admin-menu">
+        <?php if ($isAdmin): ?>
+            <tr>
+                <td>
+                    <a href="<?= $this->url('backend/dashboard') ?>" class="default-button" style="width: 150px; text-align: left;"><span class="symbolic symbolic-stats"><?= $this->t('Dashboard') ?></span></a>
+                </td>
+                <td>
+                    <p class="gray"><?= $this->t('Occupancy, cancellations, members and downloadable reports') ?></p>
+                </td>
+            </tr>
+        <?php endif; ?>
 
-    <div style="margin-bottom: 8px;">
-        <a href="<?= $this->url('backend/user') ?>" class="default-button" style="width: 150px; text-align: left;"><span class="symbolic symbolic-user"><?= $this->t('Users') ?></span></a>
-        <span class="no-ajax gray" style="margin-left: 16px;">
-            <?= $this->t('Create, edit or delete the users of your system') ?>
-        </span>
-    </div>
+        <tr>
+            <td>
+                <a href="<?= $this->url('backend/user') ?>" class="default-button" style="width: 150px; text-align: left;"><span class="symbolic symbolic-user"><?= $this->t('Users') ?></span></a>
+            </td>
+            <td>
+                <p class="gray"><?= $this->t('Create, edit or delete the users of your system') ?></p>
+                <p class="admin-menu-links">
+                    <a href="<?= $this->url('backend/user/stats') ?>"><?= $this->t('Statistic') ?></a>
+                    <span aria-hidden="true">&middot;</span>
+                    <a href="<?= $this->url('backend/user/logins') ?>"><?= $this->t('Shared accounts') ?></a>
+                </p>
+            </td>
+        </tr>
 
-    <div style="margin-left: 14px; margin-bottom: 16px;">
-        <a href="<?= $this->url('backend/user/stats') ?>" class="unlined gray"><span class="symbolic symbolic-stats"><?= $this->t('Statistic') ?></span></a>
-        &nbsp;&nbsp;
-        <a href="<?= $this->url('backend/user/logins') ?>" class="unlined gray"><span class="symbolic symbolic-user"><?= $this->t('Shared accounts') ?></span></a>
-    </div>
+        <tr>
+            <td>
+                <a href="<?= $this->url('backend/booking') ?>" class="default-button" style="width: 150px; text-align: left;"><span class="symbolic symbolic-booking"><?= $this->t('Bookings') ?></span></a>
+            </td>
+            <td>
+                <p class="gray"><?= $this->t('Create, edit or delete the bookings of your system') ?></p>
+                <p class="admin-menu-links">
+                    <a href="<?= $this->url('backend/booking/stats') ?>"><?= $this->t('Statistic') ?></a>
+                </p>
+            </td>
+        </tr>
 
-    <div style="margin-bottom: 8px;">
-        <a href="<?= $this->url('backend/booking') ?>" class="default-button" style="width: 150px; text-align: left;"><span class="symbolic symbolic-booking"><?= $this->t('Bookings') ?></span></a>
-        <span class="no-ajax gray" style="margin-left: 16px;">
-            <?= $this->t('Create, edit or delete the bookings of your system') ?>
-        </span>
-    </div>
+        <tr>
+            <td>
+                <a href="<?= $this->url('backend/event') ?>" class="default-button" style="width: 150px; text-align: left;"><span class="symbolic symbolic-date"><?= $this->t('Events') ?></span></a>
+            </td>
+            <td>
+                <p class="gray"><?= $this->t('Create, edit or delete the events of your system') ?></p>
+                <p class="admin-menu-links">
+                    <a href="<?= $this->url('backend/event/stats') ?>"><?= $this->t('Statistic') ?></a>
+                </p>
+            </td>
+        </tr>
 
-    <div style="margin-left: 14px; margin-bottom: 16px;">
-        <a href="<?= $this->url('backend/booking/stats') ?>" class="unlined gray"><span class="symbolic symbolic-stats"><?= $this->t('Statistic') ?></span></a>
-    </div>
-
-    <div style="margin-bottom: 8px;">
-        <a href="<?= $this->url('backend/event') ?>" class="default-button" style="width: 150px; text-align: left;"><span class="symbolic symbolic-date"><?= $this->t('Events') ?></span></a>
-        <span class="no-ajax gray" style="margin-left: 16px;">
-            <?= $this->t('Create, edit or delete the events of your system') ?>
-        </span>
-    </div>
-
-    <div style="margin-left: 14px; margin-bottom: 16px;">
-        <a href="<?= $this->url('backend/event/stats') ?>" class="unlined gray"><span class="symbolic symbolic-stats"><?= $this->t('Statistic') ?></span></a>
-    </div>
-
-    <div>
-        <a href="<?= $this->url('backend/config') ?>" class="default-button" style="width: 150px; text-align: left;"><span class="symbolic symbolic-config"><?= $this->t('Configuration') ?></span></a>
-        <span class="no-ajax gray" style="margin-left: 16px;">
-            <?= $this->t('Configure your system just as you need it') ?>
-        </span>
-    </div>
+        <tr>
+            <td>
+                <a href="<?= $this->url('backend/config') ?>" class="default-button" style="width: 150px; text-align: left;"><span class="symbolic symbolic-config"><?= $this->t('Configuration') ?></span></a>
+            </td>
+            <td>
+                <p class="gray"><?= $this->t('Configure your system just as you need it') ?></p>
+            </td>
+        </tr>
+    </table>
 </div>
+
+<style>
+    .admin-menu td { padding: 7px 12px 7px 0; }
+    .admin-menu p { margin: 0; }
+    .admin-menu-links { margin-top: 3px !important; font-size: 12px; }
+    .admin-menu-links a:link, .admin-menu-links a:visited { text-decoration: none; border-bottom: 1px dotted currentColor; }
+    .admin-menu-links span { margin: 0 4px; color: #999; }
+</style>
