@@ -11,8 +11,8 @@
     --brand-soft-hover: #DFEBE4;
     --brand-edge: #B9CFC3;
     --brand-dark: #1F6B4A;
-    --head: #1E2421;
-    --head-2: #1E2421;
+    --head: #333333;
+    --head-2: #333333;
     --head-ink: #FFFFFF;
     --page: #F4F4F2;
     --card: #FFFFFF;
@@ -21,14 +21,17 @@
     --muted: #6A706C;
     --line: #D9DBD7;
     --line-soft: #E6E7E4;
-    --free: #FFFFFF;
-    --taken: #ECECE9;
-    --taken-hover: #E2E2DF;
-    --taken-ink: #6A706C;
-    --school-bg: #3A403C;
-    --school-bg-hover: #2C312E;
+    --free: #EEEEEE;
+    --free-hover: #CCCCCC;
+    --own: #8BB243;
+    --own-hover: #5F8024;
+    --taken: #808D96;
+    --taken-hover: #4C5359;
+    --taken-ink: #FFFFFF;
+    --school-bg: #547B97;
+    --school-bg-hover: #334F6A;
     --school-ink: #FFFFFF;
-    --link: #1F6B4A;
+    --link: #334F6A;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
@@ -139,12 +142,12 @@ a.default-button:hover {
 .cc-over { color: #9AA59F; background-color: transparent; }
 
 a.cc-free:link,
-a.cc-free:visited { color: var(--brand-dark); background-color: var(--free); box-shadow: inset 0 0 0 1px var(--line); }
-a.cc-free:hover { background-color: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand-edge); }
+a.cc-free:visited { color: var(--text); background-color: var(--free); box-shadow: none; }
+a.cc-free:hover { background-color: var(--free-hover); }
 
 a.cc-own:link,
-a.cc-own:visited { color: var(--brand-ink); background-color: var(--brand); }
-a.cc-own:hover { background-color: var(--brand); filter: brightness(0.93); }
+a.cc-own:visited { color: #FFFFFF; background-color: var(--own); }
+a.cc-own:hover { background-color: var(--own-hover); }
 
 a.cc-single:link,
 a.cc-single:visited { color: var(--taken-ink); background-color: var(--taken); }
@@ -211,14 +214,17 @@ a.cc-conflict:visited { color: var(--school-ink); background-color: var(--school
     --muted: #9AA19C;
     --line: #2A302D;
     --line-soft: #222826;
-    --free: #171B19;
-    --taken: #1F2422;
-    --taken-hover: #272D2A;
-    --taken-ink: #8F9691;
-    --school-bg: #3A423E;
-    --school-bg-hover: #454E49;
+    --free: #232624;
+    --free-hover: #2E322F;
+    --own: #6E9533;
+    --own-hover: #7EA83D;
+    --taken: #4A5259;
+    --taken-hover: #58616A;
+    --taken-ink: #F0F2EF;
+    --school-bg: #44677F;
+    --school-bg-hover: #4F7691;
     --school-ink: #F0F2EF;
-    --link: #7FC4A0;
+    --link: #9DB9CE;
     --brand-soft: #1B2A22;
     --brand-soft-hover: #22352B;
     --brand-edge: #2F5A44;
