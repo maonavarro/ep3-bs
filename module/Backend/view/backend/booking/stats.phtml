@@ -1,10 +1,16 @@
 <?php
 
+$statsLinks = array();
+
+if ($this->sessionUser->need('status') == 'admin') {
+    $statsLinks['Dashboard'] = $this->url('backend/dashboard');
+}
+
 $this->setup(array(
     'title' => 'Booking-Statistic',
     'panel' => 'centered-panel',
     'back' => true,
-    'links' => array(
+    'links' => $statsLinks + array(
         'User-Statistic' => $this->url('backend/user/stats'),
         'Event-Statistic' => $this->url('backend/event/stats'),
     ),

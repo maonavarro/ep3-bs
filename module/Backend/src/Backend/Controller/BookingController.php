@@ -425,7 +425,7 @@ class BookingController extends AbstractActionController
 
     public function statsAction()
     {
-        $this->authorize('admin.booking');
+        $sessionUser = $this->authorize('admin.booking');
 
         $db = @$this->getServiceLocator()->get('Zend\Db\Adapter\Adapter');
 
@@ -434,6 +434,7 @@ class BookingController extends AbstractActionController
 
         return array(
             'stats' => $stats,
+            'sessionUser' => $sessionUser,
         );
     }
 

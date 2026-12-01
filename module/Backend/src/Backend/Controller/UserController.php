@@ -313,7 +313,7 @@ class UserController extends AbstractActionController
 
     public function statsAction()
     {
-        $this->authorize('admin.user');
+        $sessionUser = $this->authorize('admin.user');
 
         $db = @$this->getServiceLocator()->get('Zend\Db\Adapter\Adapter');
 
@@ -322,6 +322,7 @@ class UserController extends AbstractActionController
 
         return array(
             'stats' => $stats,
+            'sessionUser' => $sessionUser,
         );
     }
 
