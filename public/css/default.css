@@ -97,6 +97,7 @@ code {
     width: 75px; height: 75px;
     opacity: 1.0;
     background: url("../imgs-client/layout/logo.png") no-repeat center center;
+    background-size: contain;
 }
 
 a#logo:active { top: 1px; }
