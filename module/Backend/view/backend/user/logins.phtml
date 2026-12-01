@@ -49,4 +49,32 @@ use User\Manager\LoginLogManager;
     <?php else: ?>
         <p class="centered-text gray" style="padding: 24px 0;"><?= $this->t('No accounts to review right now.') ?></p>
     <?php endif; ?>
+
+    <div class="separator separator-line"></div>
+
+    <h2><?= $this->t('Accounts with many registered devices') ?></h2>
+
+    <p class="gray">
+        <?= sprintf($this->t('Members whose account is remembered on more than %s devices seen in the last %s days. Phones and computers are recognized by their browser, so a new phone or cleared browser data also counts as a new device.'),
+            \User\Manager\DeviceManager::MAX_DEVICES, \User\Manager\DeviceManager::ACTIVE_DAYS) ?>
+    </p>
+
+    <?php if ($this->overLimit): ?>
+        <table class="bordered-table">
+            <tr>
+                <th><?= $this->t('Name') ?></th>
+                <th class="right-text"><?= $this->t('Devices') ?></th>
+                <th><?= $this->t('Last seen') ?></th>
+            </tr>
+            <?php foreach ($this->overLimit as $row): ?>
+                <tr>
+                    <td><a href="<?= $this->url('backend/user/edit', ['uid' => $row['uid']]) ?>"><?= $this->escapeHtml($row['alias']) ?></a></td>
+                    <td class="right-text"><code><?= (int) $row['devices'] ?></code></td>
+                    <td><?= $this->prettyDate(new DateTime($row['last_seen'])) ?></td>
+                </tr>
+            <?php endforeach; ?>
+        </table>
+    <?php else: ?>
+        <p class="centered-text gray" style="padding: 24px 0;"><?= $this->t('No accounts to review right now.') ?></p>
+    <?php endif; ?>
 </div>

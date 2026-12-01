@@ -46,6 +46,20 @@ class SessionController extends AbstractActionController
                             /* The login log must never prevent a login */
                         }
 
+                        try {
+                            $deviceManager = $serviceManager->get('User\Manager\DeviceManager');
+                            $cookieToken = $_COOKIE[\User\Manager\DeviceManager::COOKIE] ?? null;
+                            $device = $deviceManager->register($user->need('uid'), $cookieToken, $_SERVER['HTTP_USER_AGENT'] ?? null, $_SERVER['REMOTE_ADDR'] ?? null);
+
+                            if ($device['token'] && $device['token'] !== $cookieToken && ! headers_sent()) {
+                                $secure = ! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+                                setcookie(\User\Manager\DeviceManager::COOKIE, $device['token'],
+                                    time() + 86400 * \User\Manager\DeviceManager::COOKIE_DAYS, '/', '', $secure, true);
+                            }
+                        } catch (\Throwable $e) {
+                            /* Registering the device must never prevent a login */
+                        }
+
                         $this->flashMessenger()->addSuccessMessage(
                             sprintf($this->t('Welcome, %s'), $user->need('alias')));
 

@@ -200,12 +200,14 @@ class UserController extends AbstractActionController
         }
 
         $logins = array();
+        $devices = array();
         $loginSummary = null;
 
         if ($user && $user->get('uid')) {
             $loginLogManager = $serviceManager->get('User\Manager\LoginLogManager');
             $logins = $loginLogManager->getByUser($user->need('uid'), 15);
             $loginSummary = $loginLogManager->getSummary($user->need('uid'));
+            $devices = $serviceManager->get('User\Manager\DeviceManager')->getByUser($user->need('uid'));
         }
 
         return array(
@@ -214,6 +216,7 @@ class UserController extends AbstractActionController
             'search' => $search,
             'logins' => $logins,
             'loginSummary' => $loginSummary,
+            'devices' => $devices,
         );
     }
 
@@ -334,6 +337,7 @@ class UserController extends AbstractActionController
 
         return array(
             'flagged' => $loginLogManager->getFlagged(),
+            'overLimit' => @$this->getServiceLocator()->get('User\Manager\DeviceManager')->getOverLimit(),
         );
     }
 

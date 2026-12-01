@@ -149,6 +149,7 @@ return array(
             'User\Manager\UserManager' => 'User\Manager\UserManagerFactory',
             'User\Manager\UserSessionManager' => 'User\Manager\UserSessionManagerFactory',
             'User\Manager\LoginLogManager' => 'User\Manager\LoginLogManagerFactory',
+            'User\Manager\DeviceManager' => 'User\Manager\DeviceManagerFactory',
 
             'User\Table\UserMetaTable' => 'User\Table\UserMetaTableFactory',
             'User\Table\UserTable' => 'User\Table\UserTableFactory',

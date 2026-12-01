@@ -540,4 +540,12 @@ return [
     'Start' => 'Inicio',
     'End' => 'Fin',
     'Court' => 'Cancha',
+    'Registered devices' => 'Dispositivos registrados',
+    'Each browser the member logs in from is remembered as a device. More than %s devices in %s days is shown for review.' => 'Cada navegador desde el que entra el socio se recuerda como un dispositivo. Más de %s dispositivos en %s días se muestra para revisión.',
+    'First seen' => 'Primera vez',
+    'Last seen' => 'Última vez',
+    'Accounts' => 'Cuentas',
+    'No devices registered yet.' => 'Todavía no hay dispositivos registrados.',
+    'Accounts with many registered devices' => 'Cuentas con muchos dispositivos registrados',
+    'Members whose account is remembered on more than %s devices seen in the last %s days. Phones and computers are recognized by their browser, so a new phone or cleared browser data also counts as a new device.' => 'Socios cuya cuenta se recuerda en más de %s dispositivos vistos en los últimos %s días. Los celulares y computadores se reconocen por su navegador, así que un celular nuevo o borrar los datos del navegador también cuenta como dispositivo nuevo.',
 ];

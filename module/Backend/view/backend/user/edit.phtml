@@ -259,6 +259,40 @@ $this->headScript()->appendFile($this->basePath('js/controller/backend/user/edit
                 <p class="gray"><?= $this->t('No logins recorded yet.') ?></p>
             <?php endif; ?>
 
+            <div class="separator separator-line"></div>
+
+            <h2><?= $this->t('Registered devices') ?></h2>
+
+            <p class="gray">
+                <?= sprintf($this->t('Each browser the member logs in from is remembered as a device. More than %s devices in %s days is shown for review.'),
+                    \User\Manager\DeviceManager::MAX_DEVICES, \User\Manager\DeviceManager::ACTIVE_DAYS) ?>
+            </p>
+
+            <?php if ($this->devices): ?>
+                <table class="bordered-table">
+                    <tr>
+                        <th><?= $this->t('Device') ?></th>
+                        <th><?= $this->t('Browser') ?></th>
+                        <th><?= $this->t('First seen') ?></th>
+                        <th><?= $this->t('Last seen') ?></th>
+                        <th class="right-text"><?= $this->t('Logins') ?></th>
+                        <th class="right-text"><?= $this->t('Accounts') ?></th>
+                    </tr>
+                    <?php foreach ($this->devices as $device): ?>
+                        <tr>
+                            <td><?= $this->escapeHtml($device['device']) ?></td>
+                            <td><?= $this->escapeHtml($device['browser']) ?></td>
+                            <td><?= $this->prettyDate(new DateTime($device['first_seen'])) ?></td>
+                            <td><?= $this->prettyDate(new DateTime($device['last_seen'])) ?></td>
+                            <td class="right-text"><?= (int) $device['logins'] ?></td>
+                            <td class="right-text"><?= (int) $device['accounts'] ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </table>
+            <?php else: ?>
+                <p class="gray"><?= $this->t('No devices registered yet.') ?></p>
+            <?php endif; ?>
+
         <?php endif; ?>
     </div>
 </div>
