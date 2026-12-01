@@ -81,6 +81,7 @@
                     </p>
                 </div>
 
+                <?php if (trim((string) $this->option('client.contact.phone')) !== ''): ?>
                 <div id="topbar-phone" class="responsive-pass-4">
                     <p>
                         <span class="light-gray"><?= $this->t('Book by phone') ?></span><br>
@@ -91,6 +92,7 @@
                         </span>
                     </p>
                 </div>
+                <?php endif; ?>
 
                 <div id="topbar-separator" class="responsive-pass-4"></div>
             </div>
