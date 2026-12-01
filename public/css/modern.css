@@ -7,40 +7,44 @@
 :root {
     --brand: #1F6B4A;
     --brand-ink: #FFFFFF;
-    --brand-soft: #EEF4F0;
-    --brand-soft-hover: #DFEBE4;
-    --brand-edge: #B9CFC3;
-    --brand-dark: #1F6B4A;
-    --head: #333333;
-    --head-2: #333333;
-    --head-ink: #FFFFFF;
-    --page: #F4F4F2;
+    --brand-soft: #E6F2EC;
+    --brand-soft-hover: #CFE6DA;
+    --brand-edge: #A9CDB9;
+    --brand-dark: #14472F;
+    --head: var(--brand);
+    --head-2: var(--brand);
+    --head-ink: var(--brand-ink);
+    --page: #F3F4F1;
     --card: #FFFFFF;
     --field: #FFFFFF;
-    --text: #1C1F1D;
-    --muted: #6A706C;
-    --line: #D9DBD7;
-    --line-soft: #E6E7E4;
-    --free: #EEEEEE;
-    --free-hover: #CCCCCC;
-    --own: #8BB243;
-    --own-hover: #5F8024;
-    --taken: #808D96;
-    --taken-hover: #4C5359;
-    --taken-ink: #FFFFFF;
-    --school-bg: #547B97;
-    --school-bg-hover: #334F6A;
+    --text: #1C2420;
+    --muted: #5F6B64;
+    --line: #DDE1DB;
+    --line-soft: #E8EBE6;
+    --heading: var(--brand);
+    --free: var(--brand-soft);
+    --free-hover: var(--brand-soft-hover);
+    --free-ink: var(--brand-dark);
+    --free-edge: var(--brand-edge);
+    --own: var(--brand);
+    --own-hover: var(--brand-dark);
+    --own-ink: var(--brand-ink);
+    --taken: #E4E4E1;
+    --taken-hover: #D6D6D3;
+    --taken-ink: #6B706C;
+    --school-bg: #3B4A57;
+    --school-bg-hover: #2A3640;
     --school-ink: #FFFFFF;
-    --link: #334F6A;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    --link: var(--brand);
+    --shadow: 0 1px 2px rgba(20, 30, 25, 0.06), 0 8px 24px rgba(20, 30, 25, 0.06);
 }
 
 @supports (color: color-mix(in srgb, red, blue)) {
     :root {
-        --brand-soft: color-mix(in srgb, var(--brand) 8%, white);
-        --brand-soft-hover: color-mix(in srgb, var(--brand) 16%, white);
+        --brand-soft: color-mix(in srgb, var(--brand) 14%, white);
+        --brand-soft-hover: color-mix(in srgb, var(--brand) 28%, white);
         --brand-edge: color-mix(in srgb, var(--brand) 35%, white);
-        --brand-dark: color-mix(in srgb, var(--brand) 85%, black);
+        --brand-dark: color-mix(in srgb, var(--brand) 70%, black);
     }
 }
 
@@ -52,7 +56,7 @@ body {
 }
 
 h1, h2, h3, h4, h5, h6 { font-family: inherit; font-weight: 600; letter-spacing: -0.01em; }
-h2, h3, h4, h5, h6 { color: var(--text); }
+h2, h3, h4, h5, h6 { color: var(--heading); }
 
 a:link, a:visited { color: var(--link); }
 a:hover { color: var(--brand-dark); }
@@ -64,7 +68,7 @@ a:hover { color: var(--brand-dark); }
     padding-bottom: 0;
     margin-bottom: 16px;
     border: 0;
-    border-radius: 8px;
+    border-radius: 16px;
     background: var(--head);
     color: var(--head-ink);
     box-shadow: var(--shadow);
@@ -95,7 +99,7 @@ a:hover { color: var(--brand-dark); }
     color: var(--text);
     background: var(--card);
     border: 1px solid var(--line-soft);
-    border-radius: 8px;
+    border-radius: 16px;
     box-shadow: var(--shadow);
 }
 
@@ -115,7 +119,7 @@ a.default-button:visited {
     font-size: 13px;
     color: var(--text);
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: 10px;
     background: var(--card);
     box-shadow: none;
 }
@@ -137,16 +141,16 @@ a.default-button:hover {
 .calendar-table,
 .calendar-table * { border-color: var(--line-soft); }
 
-.calendar-cell { border-radius: 4px; font-size: 11.5px; padding-top: 11px; padding-bottom: 11px; transition: background-color .15s ease, box-shadow .15s ease; }
+.calendar-cell { border-radius: 8px; font-size: 11.5px; padding-top: 11px; padding-bottom: 11px; transition: background-color .15s ease, box-shadow .15s ease; }
 
 .cc-over { color: #9AA59F; background-color: transparent; }
 
 a.cc-free:link,
-a.cc-free:visited { color: var(--text); background-color: var(--free); box-shadow: none; }
+a.cc-free:visited { color: var(--free-ink); background-color: var(--free); box-shadow: inset 0 0 0 1px var(--free-edge); }
 a.cc-free:hover { background-color: var(--free-hover); }
 
 a.cc-own:link,
-a.cc-own:visited { color: #FFFFFF; background-color: var(--own); }
+a.cc-own:visited { color: var(--own-ink); background-color: var(--own); }
 a.cc-own:hover { background-color: var(--own-hover); }
 
 a.cc-single:link,
@@ -214,6 +218,10 @@ a.cc-conflict:visited { color: var(--school-ink); background-color: var(--school
     --muted: #9AA19C;
     --line: #2A302D;
     --line-soft: #222826;
+    --heading: var(--text);
+    --free-ink: var(--text);
+    --free-edge: transparent;
+    --own-ink: #FFFFFF;
     --free: #232624;
     --free-hover: #2E322F;
     --own: #6E9533;
