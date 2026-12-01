@@ -24,6 +24,7 @@
                 ?>
                 <style> :root { --brand: <?= $brandColor ?>; --brand-ink: <?= $luminance > 0.45 ? '#14201A' : '#FFFFFF' ?>; } </style>
             <?php endif; ?>
+            <script>(function(){var p='auto';try{p=localStorage.getItem('ep3-theme')||'auto'}catch(e){}var d=p==='dark'||(p==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.setAttribute('data-theme',d?'dark':'light');r.setAttribute('data-theme-pref',p)})();</script>
         <?php endif; ?>
         <?= $this->headLink() ?>
         <?= $this->headTitle($this->option(['client.name.short', 'service.name.full']))->setSeparator(' &middot; ')->setAutoEscape(false) ?>
@@ -118,6 +119,32 @@
         <script type="text/javascript" src="<?= $this->basePath('js/jquery/jquery.min.js') ?>"></script>
         <script type="text/javascript" src="<?= $this->basePath('js/jquery-ui/jquery-ui.min.js') ?>"></script>
         <script type="text/javascript" src="<?= $this->basePath('js/default.min.js') ?>"></script>
+        <?php if ($this->option('client.design', 'classic') == 'modern'): ?>
+            <button type="button" id="theme-toggle" class="no-print" data-auto="<?= $this->escapeHtmlAttr($this->t('Theme: automatic')) ?>" data-light="<?= $this->escapeHtmlAttr($this->t('Theme: light')) ?>" data-dark="<?= $this->escapeHtmlAttr($this->t('Theme: dark')) ?>"></button>
+            <script>
+                (function () {
+                    var btn = document.getElementById('theme-toggle'), root = document.documentElement;
+                    var icons = { auto: '\u25D0', light: '\u2600', dark: '\u263E' }, order = ['auto', 'light', 'dark'];
+                    var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+                    function pref() { try { return localStorage.getItem('ep3-theme') || 'auto'; } catch (e) { return 'auto'; } }
+                    function apply(p) {
+                        var dark = p === 'dark' || (p === 'auto' && mq && mq.matches);
+                        root.setAttribute('data-theme', dark ? 'dark' : 'light');
+                        root.setAttribute('data-theme-pref', p);
+                        btn.textContent = icons[p];
+                        btn.title = btn.getAttribute('data-' + p);
+                        btn.setAttribute('aria-label', btn.title);
+                    }
+                    btn.addEventListener('click', function () {
+                        var next = order[(order.indexOf(pref()) + 1) % order.length];
+                        try { localStorage.setItem('ep3-theme', next); } catch (e) {}
+                        apply(next);
+                    });
+                    if (mq && mq.addEventListener) { mq.addEventListener('change', function () { apply(pref()); }); }
+                    apply(pref());
+                })();
+            </script>
+        <?php endif; ?>
         <?= $this->headScript() ?>
     </body>
 </html>
