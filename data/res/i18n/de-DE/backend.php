@@ -518,4 +518,12 @@ return [
     'Start' => 'Beginn',
     'End' => 'Ende',
     'Court' => 'Platz',
+    'Registered devices' => 'Registrierte Geräte',
+    'Each browser the member logs in from is remembered as a device. More than %s devices in %s days is shown for review.' => 'Jeder Browser, von dem sich das Mitglied anmeldet, wird als Gerät gespeichert. Mehr als %s Geräte in %s Tagen werden zur Prüfung angezeigt.',
+    'First seen' => 'Erstmals gesehen',
+    'Last seen' => 'Zuletzt gesehen',
+    'Accounts' => 'Konten',
+    'No devices registered yet.' => 'Noch keine Geräte registriert.',
+    'Accounts with many registered devices' => 'Konten mit vielen registrierten Geräten',
+    'Members whose account is remembered on more than %s devices seen in the last %s days. Phones and computers are recognized by their browser, so a new phone or cleared browser data also counts as a new device.' => 'Mitglieder, deren Konto auf mehr als %s Geräten in den letzten %s Tagen gesehen wurde. Geräte werden über den Browser erkannt, ein neues Handy oder gelöschte Browserdaten zählen daher als neues Gerät.',
 ];
