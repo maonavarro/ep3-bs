@@ -242,6 +242,8 @@ a.cc-conflict:visited { background-color: var(--school); }
 [data-theme="dark"] .default-form-notes,
 [data-theme="dark"] #userpanel-status { color: var(--muted); }
 
+[data-theme="dark"] a.unlined:link,
+[data-theme="dark"] a.unlined:visited { color: var(--text); }
 [data-theme="dark"] .separator-line { background: var(--line); }
 [data-theme="dark"] .bordered-table tr td,
 [data-theme="dark"] .half-table:last-child { border-color: var(--line); }
