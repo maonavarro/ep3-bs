@@ -102,6 +102,10 @@
         <div id="content">
             <?= $this->messages() ?>
 
+            <?php if (class_exists('Ranking\Module', false)): ?>
+                <?= $this->rankingNotice()->banner() ?>
+            <?php endif; ?>
+
             <?= $this->tabs() ?>
 
             <div class="content-panel <?= $this->placeholder('panel') ?>">
