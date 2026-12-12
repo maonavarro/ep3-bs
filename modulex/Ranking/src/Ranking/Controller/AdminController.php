@@ -106,7 +106,7 @@ class AdminController extends AbstractActionController
     }
 
     /**
-     * Players: assign categories, activate or deactivate, add users to the ranking.
+     * Players: assign categories or take players out. Joining is always the user's own decision.
      */
     public function playersAction()
     {
@@ -118,39 +118,24 @@ class AdminController extends AbstractActionController
             $post = $this->params()->fromPost();
 
             try {
+                /* Only each user can join the ranking: here players can be moved or deactivated, never activated */
+                $current = $ranking->getPlayers(false);
+
                 foreach ((array) ($post['players'] ?? array()) as $uid => $player) {
-                    if (! is_array($player)) {
+                    if (! (is_array($player) && isset($current[$uid]))) {
                         continue;
                     }
 
-                    $ranking->savePlayer((int) $uid, array(
-                        'cid' => $player['cid'] ?? null,
-                        'status' => empty($player['active']) ? 'inactive' : 'active',
-                    ));
-                }
+                    $data = array('cid' => $player['cid'] ?? null);
 
-                $add = trim((string) ($post['add'] ?? ''));
-
-                if ($add !== '') {
-                    $userManager = @$this->getServiceLocator()->get('User\Manager\UserManager');
-
-                    $users = $userManager->getBy(is_numeric($add) ? array('uid' => (int) $add) : array('email' => $add));
-
-                    if (! $users) {
-                        throw new RuntimeException('No encontramos un usuario con ese correo o número.');
+                    if ($current[$uid]['status'] == 'active' && empty($player['active'])) {
+                        $data['status'] = 'inactive';
                     }
 
-                    $newUser = current($users);
-
-                    $ranking->savePlayer($newUser->need('uid'), array(
-                        'status' => 'active',
-                        'cid' => $post['add_cid'] ?? $ranking->getEntryCategoryId(),
-                    ));
-
-                    $this->flashMessenger()->addSuccessMessage(sprintf('%s quedó inscrito en el ranking.', $newUser->need('alias')));
-                } else {
-                    $this->flashMessenger()->addSuccessMessage('Jugadores guardados.');
+                    $ranking->savePlayer((int) $uid, $data);
                 }
+
+                $this->flashMessenger()->addSuccessMessage('Jugadores guardados.');
             } catch (RuntimeException $e) {
                 $this->flashMessenger()->addErrorMessage($e->getMessage());
             }
