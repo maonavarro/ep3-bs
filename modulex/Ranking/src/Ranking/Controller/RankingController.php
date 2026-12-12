@@ -135,7 +135,23 @@ class RankingController extends AbstractActionController
                 $hand = '';
             }
 
-            $ranking->savePlayer($user->need('uid'), array(
+            $data = array();
+
+            /* The player chooses the starting category only when joining; afterwards only the administration moves players */
+            if (! ($me && $me['cid'])) {
+                $categories = $ranking->getCategories();
+                $cid = (int) ($post['cid'] ?? 0);
+
+                if (! isset($categories[$cid])) {
+                    $this->flashMessenger()->addErrorMessage('Elija la categoría con la que quiere empezar.');
+
+                    return $this->redirect()->toRoute('ranking/profile');
+                }
+
+                $data['cid'] = $cid;
+            }
+
+            $ranking->savePlayer($user->need('uid'), $data + array(
                 'status' => 'active',
                 'hand' => $hand,
                 'level_note' => $post['level_note'] ?? '',
@@ -155,6 +171,7 @@ class RankingController extends AbstractActionController
             'user' => $user,
             'me' => $me,
             'categories' => $ranking->getCategories(false),
+            'enabledCategories' => $ranking->getCategories(),
             'entryCategory' => $ranking->getCategory($ranking->getEntryCategoryId()),
         );
     }

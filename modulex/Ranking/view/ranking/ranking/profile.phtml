@@ -28,11 +28,30 @@ $value = function ($key, $default = '') use ($me) {
     <?php else: ?>
         <p class="rk-lead">
             Al unirse aparecerá en la tabla con su nombre (<b><?= $this->escapeHtml($this->user->need('alias')) ?></b>) y otros jugadores podrán retarle.
-            <?php if ($this->entryCategory): ?>Empieza en <b><?= $this->escapeHtml($this->entryCategory['name']) ?></b>; la administración puede ubicarle en otra categoría según su nivel.<?php endif; ?>
+            Elija la categoría con la que quiere empezar; si no corresponde a su nivel, la administración puede cambiarla.
         </p>
     <?php endif; ?>
 
     <form method="post" action="<?= $this->url('ranking/profile') ?>" class="rk-card">
+        <?php if (! ($me && $me['cid'])): ?>
+            <div class="rk-form-field">
+                <label>¿En qué categoría quiere empezar?</label>
+                <?php $first = true; foreach ($this->enabledCategories as $cid => $c): ?>
+                    <label class="rk-option">
+                        <input type="radio" name="cid" value="<?= (int) $cid ?>" required>
+                        <span><b><?= $this->escapeHtml($c['name']) ?></b><?php if ($c['description']): ?><br><span class="rk-muted rk-small"><?= $this->escapeHtml($c['description']) ?></span><?php endif; ?></span>
+                    </label>
+                <?php endforeach; ?>
+                <p class="rk-muted rk-small">Elija con honestidad: la idea es tener partidos parejos. Luego solo cambia de categoría con los ascensos y descensos de cada temporada, o si la administración lo ajusta.</p>
+            </div>
+            <style>
+                .rk-option { display: flex !important; gap: 10px; align-items: flex-start; font-weight: normal !important; padding: 10px 12px;
+                             border: 1px solid var(--rk-line); border-radius: 10px; margin-bottom: 6px; cursor: pointer; }
+                .rk-option input { margin-top: 3px; }
+                .rk-option:has(input:checked) { border-color: var(--rk-brand); background: var(--rk-soft); }
+            </style>
+        <?php endif; ?>
+
         <div class="rk-grid-2">
             <div class="rk-form-field">
                 <label for="rk-hand">Mano con la que juega</label>
