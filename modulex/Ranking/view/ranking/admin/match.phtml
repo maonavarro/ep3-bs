@@ -1,0 +1,69 @@
+<?php
+
+use Ranking\Service\RankingService;
+
+$m = $this->match;
+
+$this->setup(array(
+    'title' => 'Partido del ranking',
+    'panel' => 'centered-panel',
+    'back' => array('Partidos' => $this->url('ranking/admin/matches')),
+));
+
+?>
+<div class="rk">
+    <?= $this->partial('ranking/partial/nav.phtml', array('active' => 'admin', 'user' => $this->user ?? null)) ?>
+
+    <?= $this->partial('ranking/partial/admin-nav.phtml', array('active' => 'matches')) ?>
+
+    <div class="rk-spread">
+        <h1><?= $this->escapeHtml($m['challenger_alias']) ?> <span class="rk-muted">vs.</span> <?= $this->escapeHtml($m['rival_alias']) ?></h1>
+        <span class="rk-tag"><?= RankingService::getStatusLabel($m['status']) ?></span>
+    </div>
+
+    <div class="rk-card">
+        <?php if ($this->slot): ?><p><b>Cuándo:</b> <?= $this->escapeHtml(ucfirst($this->slot)) ?><?= $m['square_name'] ? ' &middot; ' . $this->escapeHtml($this->option('subject.square.type') . ' ' . $m['square_name']) : '' ?></p><?php endif; ?>
+        <?php if ($m['bid']): ?><p><b>Reserva:</b> <a href="<?= $this->url('backend/booking/edit', array(), array('query' => array('bid' => $m['bid']))) ?>">N.º <?= (int) $m['bid'] ?></a></p><?php endif; ?>
+        <?php if ($m['score']): ?>
+            <p><b>Resultado registrado:</b> ganó <?= $this->escapeHtml($m['winner_uid'] == $m['challenger_uid'] ? $m['challenger_alias'] : $m['rival_alias']) ?>, <?= $this->escapeHtml($m['score']) ?>
+                <?php if ($m['reported_by']): ?><span class="rk-muted">(lo registró <?= $this->escapeHtml($m['reported_by'] == $m['challenger_uid'] ? $m['challenger_alias'] : $m['rival_alias']) ?>)</span><?php endif; ?></p>
+        <?php endif; ?>
+        <?php if ($m['note']): ?><p><b>Nota:</b> <?= $this->escapeHtml($m['note']) ?></p><?php endif; ?>
+        <?php if ($m['message']): ?><p class="rk-muted"><b>Mensaje del reto:</b> <?= $this->escapeHtml($m['message']) ?></p><?php endif; ?>
+    </div>
+
+    <form method="post" class="rk-card">
+        <h3>Definir el resultado</h3>
+        <p class="rk-muted rk-small">El resultado queda confirmado y cuenta para el ranking. Les avisamos por correo a los dos jugadores.</p>
+        <input type="hidden" name="do" value="decide">
+        <div class="rk-form-field">
+            <label>Ganador</label>
+            <label style="font-weight: normal;"><input type="radio" name="winner" value="<?= (int) $m['challenger_uid'] ?>"<?= $m['winner_uid'] == $m['challenger_uid'] ? ' checked' : '' ?> required> <?= $this->escapeHtml($m['challenger_alias']) ?></label>
+            <label style="font-weight: normal;"><input type="radio" name="winner" value="<?= (int) $m['rival_uid'] ?>"<?= $m['winner_uid'] == $m['rival_uid'] ? ' checked' : '' ?>> <?= $this->escapeHtml($m['rival_alias']) ?></label>
+        </div>
+        <div class="rk-grid-2">
+            <div class="rk-form-field">
+                <label for="rk-score">Marcador (games del ganador primero)</label>
+                <input type="text" id="rk-score" name="score" value="<?= $this->escapeHtmlAttr($m['score']) ?>" required placeholder="6-4 3-6 10-8 o W.O.">
+            </div>
+            <div class="rk-form-field">
+                <label for="rk-note">Nota (opcional)</label>
+                <input type="text" id="rk-note" name="note" maxlength="500" placeholder="Ej.: se revisó con ambos jugadores">
+            </div>
+        </div>
+        <button type="submit" class="rk-btn">Guardar resultado</button>
+    </form>
+
+    <?php if ($m['status'] != 'annulled'): ?>
+        <form method="post" class="rk-card" onsubmit="return confirm('¿Anular este partido? No contará para el ranking.');">
+            <h3>Anular</h3>
+            <input type="hidden" name="do" value="annul">
+            <div class="rk-form-field">
+                <label for="rk-annul-note">Motivo (opcional)</label>
+                <input type="text" id="rk-annul-note" name="note" maxlength="500">
+            </div>
+            <button type="submit" class="rk-btn rk-btn-danger">Anular partido</button>
+            <?php if ($m['status'] == 'accepted'): ?><p class="rk-muted rk-small">Si el partido todavía no empieza, también se cancela la reserva.</p><?php endif; ?>
+        </form>
+    <?php endif; ?>
+</div>

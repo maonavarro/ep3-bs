@@ -548,4 +548,5 @@ return [
     'No devices registered yet.' => 'Todavía no hay dispositivos registrados.',
     'Accounts with many registered devices' => 'Cuentas con muchos dispositivos registrados',
     'Members whose account is remembered on more than %s devices seen in the last %s days. Phones and computers are recognized by their browser, so a new phone or cleared browser data also counts as a new device.' => 'Socios cuya cuenta se recuerda en más de %s dispositivos vistos en los últimos %s días. Los celulares y computadores se reconocen por su navegador, así que un celular nuevo o borrar los datos del navegador también cuenta como dispositivo nuevo.',
+    'Categories, players, results and seasons of the ranking' => 'Categorías, jugadores, resultados y temporadas del ranking',
 ];

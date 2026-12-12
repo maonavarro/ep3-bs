@@ -65,6 +65,17 @@ $isAdmin = $this->sessionUser->need('status') == 'admin';
             </td>
         </tr>
 
+        <?php if (class_exists('Ranking\Module', false) && $this->sessionUser->can('admin.user')): ?>
+            <tr>
+                <td>
+                    <a href="<?= $this->url('ranking/admin') ?>" class="default-button" style="width: 150px; text-align: left;"><span class="symbolic symbolic-stats"><?= $this->t('Ranking') ?></span></a>
+                </td>
+                <td>
+                    <p class="gray"><?= $this->t('Categories, players, results and seasons of the ranking') ?></p>
+                </td>
+            </tr>
+        <?php endif; ?>
+
         <tr>
             <td>
                 <a href="<?= $this->url('backend/config') ?>" class="default-button" style="width: 150px; text-align: left;"><span class="symbolic symbolic-config"><?= $this->t('Configuration') ?></span></a>

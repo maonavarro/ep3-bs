@@ -1,0 +1,37 @@
+# Módulo Ranking y retos
+
+Agrega al sistema de reservas:
+
+- **Perfiles de jugador**: cada usuario decide si se une al ranking (mano, nivel, disponibilidad, presentación y aviso por correo). Solo se muestra su nombre; nunca su correo ni su teléfono.
+- **Ranking por categorías**: tabla por categoría con puntos, partidos jugados/ganados/perdidos, diferencia de sets y últimos resultados. Zonas de ascenso y descenso.
+- **Temporadas**: al cerrar una temporada se guarda la tabla final, suben los mejores y bajan los últimos de cada categoría (configurable) y empieza una temporada nueva. Las temporadas anteriores se pueden consultar.
+- **Retos entre jugadores**: un jugador reta a otro eligiendo cancha, día y un horario libre (se muestran solo los horarios libres). Si el rival acepta, la cancha se reserva con el sistema de reservas normal, a nombre de quien retó y con sus mismas reglas.
+- **Doble confirmación**: uno registra el ganador y el marcador y el otro lo confirma o lo rechaza. Si lo rechaza, la administración decide. Si no responde en N días, se confirma solo (configurable).
+- **Correos**: nuevo reto, reto aceptado/rechazado/cancelado, resultado por confirmar, resultado confirmado, disputa (también al correo de contacto del club).
+- **Administración** (`/ranking/admin`, para administradores y asistentes con permiso de usuarios): categorías, puntos y reglas, ubicar jugadores en su categoría, revisar partidos y disputas, registrar partidos jugados fuera de un reto y cerrar la temporada.
+
+## Instalación
+
+1. Copiar la carpeta `modulex/Ranking` dentro de `modulex/` de la instalación. Se carga sola.
+2. Copiar también los cuatro archivos del sistema que cambian (enlaces y un aviso de PHP):
+   - `module/Frontend/view/frontend/index/userpanel.online.phtml` (botón "Ranking" junto a "Mis reservas")
+   - `module/Backend/view/backend/index/index.phtml` (entrada "Ranking" en Administración)
+   - `data/res/i18n/es-CO/backend.php` (texto de esa entrada)
+   - `src/Zend/Mvc/src/Router/Http/Part.php` (evita un aviso "Deprecated: trim()" en PHP 8.1+)
+3. Abrir `/ranking` con un usuario. Las tablas `bs_rank_*` se crean solas la primera vez (también están en `data/schema.sql`), con tres categorías de ejemplo: Primera (A), Segunda (B) y Tercera (C).
+
+Para desactivar el módulo basta con renombrar la carpeta a `!Ranking`. No modifica ninguna tabla existente: solo agrega tablas nuevas y reservas normales.
+
+## Reglas por defecto (se cambian en la administración)
+
+| Ajuste | Valor |
+|---|---|
+| Puntos por victoria | 3 |
+| Puntos por derrota (por jugar) | 1 |
+| Puntos por derrota por W.O. | 0 |
+| Ascienden / descienden por categoría | 2 / 2 (máximo la mitad de la categoría) |
+| Categorías de distancia para retar | 1 |
+| Retos abiertos por jugador | 3 |
+| Días para confirmar solo un resultado | 3 |
+
+Desempate: puntos, partidos ganados, diferencia de sets, diferencia de games.

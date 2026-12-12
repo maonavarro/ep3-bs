@@ -1,0 +1,149 @@
+<?php
+
+$rival = $this->rival;
+$v = $this->values;
+
+$this->setup(array(
+    'title' => 'Retar a un jugador',
+    'panel' => 'centered-panel',
+    'back' => array('Ranking' => $this->url('ranking')),
+));
+
+?>
+<div class="rk">
+    <?= $this->partial('ranking/partial/nav.phtml', array('active' => 'challenges', 'user' => $this->user)) ?>
+
+    <h1>Retar a <?= $this->escapeHtml($rival['alias']) ?></h1>
+    <p class="rk-lead">Elija cancha, día y un horario libre. Si <?= $this->escapeHtml($rival['alias']) ?> acepta, la cancha queda reservada a su nombre.</p>
+
+    <?php if ($rival['availability']): ?>
+        <p class="rk-small"><b>Suele poder jugar:</b> <?= $this->escapeHtml($rival['availability']) ?></p>
+    <?php endif; ?>
+
+    <form method="post" action="<?= $this->url('ranking/challenge-new', array('uid' => $rival['uid'])) ?>" class="rk-card" id="rk-challenge-form">
+        <div class="rk-grid-2">
+            <div class="rk-form-field">
+                <label for="rk-sid"><?= $this->escapeHtml($this->option('subject.square.type')) ?></label>
+                <select id="rk-sid" name="sid">
+                    <?php foreach ($this->squares as $sid => $square): ?>
+                        <option value="<?= (int) $sid ?>"<?= $sid == $v['sid'] ? ' selected' : '' ?>><?= $this->escapeHtml($square['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+
+            <div class="rk-form-field">
+                <label for="rk-date">Día</label>
+                <input type="date" id="rk-date" name="date" min="<?= $this->minDate ?>" value="<?= $this->escapeHtmlAttr($v['date']) ?>" required>
+            </div>
+        </div>
+
+        <div class="rk-form-field">
+            <label for="rk-duration">Duración</label>
+            <select id="rk-duration" name="duration"></select>
+        </div>
+
+        <div class="rk-form-field">
+            <label>Horario libre</label>
+            <div id="rk-slots" class="rk-slots" aria-live="polite"><span class="rk-muted">Cargando horarios…</span></div>
+            <input type="hidden" name="time" id="rk-time" value="<?= $this->escapeHtmlAttr($v['time']) ?>">
+        </div>
+
+        <div class="rk-form-field">
+            <label for="rk-message">Mensaje para su rival (opcional)</label>
+            <textarea id="rk-message" name="message" maxlength="500" placeholder="Ej.: ¿Le sirve este horario? Llevo pelotas nuevas."><?= $this->escapeHtml($v['message']) ?></textarea>
+        </div>
+
+        <div class="rk-row">
+            <button type="submit" class="rk-btn" id="rk-submit">Enviar reto</button>
+            <a href="<?= $this->url('ranking') ?>" class="rk-btn rk-btn-light">Volver</a>
+        </div>
+    </form>
+</div>
+
+<script>
+(function () {
+    var squares = <?= json_encode($this->squares, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    var selectedDuration = <?= json_encode((string) $v['duration']) ?>;
+    var slotsUrl = <?= json_encode($this->url('ranking/slots')) ?>;
+
+    var sid = document.getElementById('rk-sid');
+    var date = document.getElementById('rk-date');
+    var duration = document.getElementById('rk-duration');
+    var slots = document.getElementById('rk-slots');
+    var time = document.getElementById('rk-time');
+    var form = document.getElementById('rk-challenge-form');
+    var request = 0;
+
+    function fillDurations() {
+        var options = squares[sid.value] ? squares[sid.value].durations : {};
+        var current = duration.value || selectedDuration;
+        duration.innerHTML = '';
+        Object.keys(options).forEach(function (seconds) {
+            var option = document.createElement('option');
+            option.value = seconds;
+            option.textContent = options[seconds];
+            if (seconds === current) { option.selected = true; }
+            duration.appendChild(option);
+        });
+        if (! duration.value && duration.options.length) {
+            for (var i = 0; i < duration.options.length; i++) {
+                if (duration.options[i].value === '3600') { duration.selectedIndex = i; }
+            }
+        }
+    }
+
+    function message(text) {
+        slots.innerHTML = '';
+        var span = document.createElement('span');
+        span.className = 'rk-muted';
+        span.textContent = text;
+        slots.appendChild(span);
+    }
+
+    function loadSlots() {
+        if (! date.value) { message('Elija un día.'); return; }
+        var mine = ++request;
+        message('Buscando horarios libres…');
+        var url = slotsUrl + '?sid=' + encodeURIComponent(sid.value) + '&date=' + encodeURIComponent(date.value) + '&duration=' + encodeURIComponent(duration.value);
+        fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+            .then(function (response) { return response.json(); })
+            .then(function (data) {
+                if (mine !== request) { return; }
+                if (data.error) { message(data.error); return; }
+                var list = data.slots || [];
+                if (! list.length) { time.value = ''; message('No hay horarios libres ese día en esta cancha. Pruebe otro día u otra cancha.'); return; }
+                slots.innerHTML = '';
+                var found = false;
+                list.forEach(function (slot) {
+                    var button = document.createElement('button');
+                    button.type = 'button';
+                    button.textContent = slot.time;
+                    button.title = slot.time + ' a ' + slot.end;
+                    if (slot.time === time.value) { button.className = 'rk-selected'; found = true; }
+                    button.addEventListener('click', function () {
+                        time.value = slot.time;
+                        Array.prototype.forEach.call(slots.querySelectorAll('button'), function (b) { b.className = ''; });
+                        button.className = 'rk-selected';
+                    });
+                    slots.appendChild(button);
+                });
+                if (! found) { time.value = ''; }
+            })
+            .catch(function () { if (mine === request) { message('No pudimos cargar los horarios. Revise su conexión e intente de nuevo.'); } });
+    }
+
+    sid.addEventListener('change', function () { fillDurations(); loadSlots(); });
+    date.addEventListener('change', loadSlots);
+    duration.addEventListener('change', loadSlots);
+
+    form.addEventListener('submit', function (event) {
+        if (! time.value) {
+            event.preventDefault();
+            alert('Elija uno de los horarios libres.');
+        }
+    });
+
+    fillDurations();
+    loadSlots();
+})();
+</script>

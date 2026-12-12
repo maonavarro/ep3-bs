@@ -1,0 +1,56 @@
+<?php
+
+$this->setup(array(
+    'title' => 'Registrar partido',
+    'panel' => 'centered-panel',
+    'back' => array('Administración' => $this->url('backend')),
+));
+
+$options = function () {
+    $html = '<option value="">Elija un jugador</option>';
+    foreach ($this->players as $uid => $p) {
+        $category = $this->categories[$p['cid']]['name'] ?? '';
+        $html .= sprintf('<option value="%d">%s%s</option>', $uid, $this->escapeHtml($p['alias']),
+            $category ? ' (' . $this->escapeHtml($category) . ')' : '');
+    }
+    return $html;
+};
+
+?>
+<div class="rk">
+    <?= $this->partial('ranking/partial/nav.phtml', array('active' => 'admin', 'user' => $this->user ?? null)) ?>
+
+    <h1>Registrar partido</h1>
+    <p class="rk-lead">Para partidos jugados fuera de un reto, por ejemplo en una jornada del club. Cuenta de inmediato para el ranking.</p>
+
+    <?= $this->partial('ranking/partial/admin-nav.phtml', array('active' => 'match-new')) ?>
+
+    <form method="post" class="rk-card">
+        <div class="rk-grid-2">
+            <div class="rk-form-field">
+                <label for="rk-a">Jugador 1</label>
+                <select id="rk-a" name="player_a" required><?= $options() ?></select>
+            </div>
+            <div class="rk-form-field">
+                <label for="rk-b">Jugador 2</label>
+                <select id="rk-b" name="player_b" required><?= $options() ?></select>
+            </div>
+        </div>
+        <div class="rk-form-field">
+            <label>Ganador</label>
+            <label style="font-weight: normal;"><input type="radio" name="winner" value="a" checked> Jugador 1</label>
+            <label style="font-weight: normal;"><input type="radio" name="winner" value="b"> Jugador 2</label>
+        </div>
+        <div class="rk-grid-2">
+            <div class="rk-form-field">
+                <label for="rk-score">Marcador (games del ganador primero)</label>
+                <input type="text" id="rk-score" name="score" required placeholder="6-4 6-3">
+            </div>
+            <div class="rk-form-field">
+                <label for="rk-date">Fecha del partido</label>
+                <input type="date" id="rk-date" name="date" value="<?= date('Y-m-d') ?>">
+            </div>
+        </div>
+        <button type="submit" class="rk-btn">Registrar partido</button>
+    </form>
+</div>

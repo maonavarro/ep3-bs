@@ -1,0 +1,101 @@
+<?php
+/* Sub navigation of the ranking pages and shared styles */
+
+$active = $this->active ?? '';
+$sessionUser = $this->user ?? null;
+
+$items = array(
+    'index' => array('Ranking', $this->url('ranking')),
+    'challenges' => array('Mis retos', $this->url('ranking/challenges')),
+    'profile' => array('Mi perfil', $this->url('ranking/profile')),
+    'rules' => array('Cómo funciona', $this->url('ranking/rules')),
+);
+
+if ($sessionUser && $sessionUser->can('admin.user')) {
+    $items['admin'] = array('Administrar', $this->url('ranking/admin'));
+}
+
+?>
+<nav class="rk-nav no-print" aria-label="Ranking">
+    <?php foreach ($items as $key => $item): ?>
+        <a href="<?= $item[1] ?>" class="rk-chip<?= $key == $active ? ' rk-chip-active' : '' ?>"<?= $key == $active ? ' aria-current="page"' : '' ?>>
+            <?= $this->escapeHtml($item[0]) ?><?php if ($key == 'challenges' && ! empty($this->pendingActions)): ?> <span class="rk-badge"><?= (int) $this->pendingActions ?></span><?php endif; ?>
+        </a>
+    <?php endforeach; ?>
+</nav>
+
+<style>
+    .rk { --rk-brand: var(--brand, #1F6B4A); --rk-card: var(--card, #FFFFFF); --rk-line: var(--line, #DDE1DB);
+          --rk-muted: var(--muted, #5F6B64); --rk-text: var(--text, #1C2420); --rk-soft: var(--brand-soft, #E6F2EC);
+          --rk-ink: var(--brand-ink, #FFFFFF); color: var(--rk-text); text-align: left; max-width: 820px; margin: 0 auto; }
+    .rk h1 { margin-bottom: 4px; }
+    .rk h2 { margin: 24px 0 8px; font-size: 1.15em; }
+    .rk p.rk-lead { color: var(--rk-muted); margin: 0 0 12px; }
+    .rk-nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 auto 16px; max-width: 820px; }
+    .rk-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px;
+               border: 1px solid var(--line, #DDE1DB); background: var(--card, #FFF); color: var(--text, #1C2420) !important;
+               text-decoration: none !important; font-size: 0.95em; line-height: 1.2; }
+    .rk-chip:hover { border-color: var(--brand, #1F6B4A); }
+    .rk-chip-active { background: var(--brand, #1F6B4A); border-color: var(--brand, #1F6B4A); color: var(--brand-ink, #FFF) !important; }
+    .rk-badge { display: inline-block; min-width: 18px; padding: 1px 6px; border-radius: 999px; background: #C0392B; color: #FFF;
+                font-size: 0.8em; text-align: center; font-weight: bold; }
+    .rk-card { background: var(--rk-card); border: 1px solid var(--rk-line); border-radius: 12px; padding: 14px 16px; margin: 0 0 12px; }
+    .rk-card h3 { margin: 0 0 6px; font-size: 1.05em; }
+    .rk-muted { color: var(--rk-muted); }
+    .rk-small { font-size: 0.88em; }
+    .rk-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .rk-spread { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .rk-btn { display: inline-block; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--rk-brand); background: var(--rk-brand);
+              color: var(--rk-ink) !important; text-decoration: none !important; font-size: 0.95em; cursor: pointer; line-height: 1.2; font-family: inherit; }
+    .rk-btn:hover { filter: brightness(1.08); }
+    .rk-btn-light { background: transparent; color: var(--rk-brand) !important; }
+    .rk-btn-danger { background: transparent; border-color: #C0392B; color: #C0392B !important; }
+    .rk-btn-small { padding: 5px 10px; font-size: 0.85em; }
+    .rk-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+    .rk-tag { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--rk-soft); color: var(--rk-text); font-size: 0.82em; }
+    .rk-tag-warn { background: #FDEBD0; color: #7E5109; }
+    .rk-tag-bad { background: #FADBD8; color: #922B21; }
+    .rk-tag-ok { background: #D5F5E3; color: #1D6B3E; }
+    [data-theme="dark"] .rk-tag-warn { background: #4A3A1A; color: #F8D58B; }
+    [data-theme="dark"] .rk-tag-bad { background: #4A2020; color: #F5B7B1; }
+    [data-theme="dark"] .rk-tag-ok { background: #1B3D2A; color: #A9DFBF; }
+    .rk-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--rk-line); border-radius: 12px; background: var(--rk-card); }
+    .rk-table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
+    .rk-table th, .rk-table td { padding: 9px 8px; border-bottom: 1px solid var(--rk-line); text-align: center; white-space: nowrap; }
+    .rk-table th { font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.03em; color: var(--rk-muted); font-weight: 600; }
+    .rk-table tr:last-child td { border-bottom: none; }
+    .rk-table td.rk-name, .rk-table th.rk-name { text-align: left; white-space: normal; width: 100%; }
+    .rk-table tr.rk-me td { background: var(--rk-soft); font-weight: 600; }
+    .rk-table tr.rk-zone-up td:first-child { box-shadow: inset 4px 0 0 #27AE60; }
+    .rk-table tr.rk-zone-down td:first-child { box-shadow: inset 4px 0 0 #E67E22; }
+    .rk-pos { font-weight: bold; }
+    .rk-form span { display: inline-block; width: 18px; height: 18px; line-height: 18px; border-radius: 4px; font-size: 0.72em; color: #FFF; margin-right: 2px; }
+    .rk-form .G { background: #27AE60; } .rk-form .P { background: #C0392B; }
+    .rk-form-field { margin: 0 0 12px; }
+    .rk-form-field label { display: block; font-weight: 600; margin-bottom: 4px; }
+    .rk-form-field input[type=text], .rk-form-field input[type=date], .rk-form-field input[type=email], .rk-form-field input[type=number],
+    .rk-form-field select, .rk-form-field textarea { width: 100%; max-width: 100%; box-sizing: border-box; padding: 9px 10px; border-radius: 8px;
+        border: 1px solid var(--rk-line); background: var(--field, #FFF); color: var(--rk-text); font-size: 16px; font-family: inherit; }
+    .rk-form-field textarea { min-height: 70px; }
+    .rk-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+    .rk-slots { display: flex; flex-wrap: wrap; gap: 6px; }
+    .rk-slots button { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--rk-line); background: var(--rk-card); color: var(--rk-text);
+                       cursor: pointer; font-size: 0.95em; font-family: inherit; }
+    .rk-slots button.rk-selected { background: var(--rk-brand); border-color: var(--rk-brand); color: var(--rk-ink); }
+    .rk-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
+    .rk-stat { text-align: center; background: var(--rk-soft); border-radius: 10px; padding: 10px 4px; }
+    .rk-stat b { display: block; font-size: 1.4em; }
+    .rk-stat span { font-size: 0.8em; color: var(--rk-muted); }
+    .rk-vs { font-size: 1.15em; font-weight: 600; }
+    .rk-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.85em; color: var(--rk-muted); margin: 8px 0 0; }
+    .rk-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+    .rk-hide-sm { }
+    @media (max-width: 640px) {
+        .rk-hide-sm { display: none; }
+        .rk-table th, .rk-table td { padding: 8px 5px; }
+        .rk-grid-2 { grid-template-columns: 1fr; }
+        .rk-stats { grid-template-columns: repeat(2, 1fr); }
+        .rk-card { padding: 12px; }
+        .rk-btn { padding: 10px 14px; }
+    }
+</style>

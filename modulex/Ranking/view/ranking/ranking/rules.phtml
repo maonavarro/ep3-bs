@@ -1,0 +1,48 @@
+<?php
+
+$this->setup(array(
+    'title' => 'Cómo funciona el ranking',
+    'panel' => 'centered-panel',
+    'back' => true,
+));
+
+$s = $this->settings;
+
+?>
+<div class="rk">
+    <?= $this->partial('ranking/partial/nav.phtml', array('active' => 'rules', 'user' => $this->user ?? null)) ?>
+
+    <h1>Cómo funciona el ranking</h1>
+
+    <div class="rk-card">
+        <h3>1. Únase y elija rival</h3>
+        <p>Únase desde <a href="<?= $this->url('ranking/profile') ?>">Mi perfil</a>. Puede retar a jugadores de su categoría<?= $s['ranking.challenge.range'] > 0 ? sprintf(' o hasta %s categoría(s) arriba o abajo', $s['ranking.challenge.range']) : '' ?>.
+            <?php if ($s['ranking.challenge.max-open'] > 0): ?>Cada jugador puede tener hasta <?= $s['ranking.challenge.max-open'] ?> retos abiertos al tiempo.<?php endif; ?></p>
+    </div>
+
+    <div class="rk-card">
+        <h3>2. Proponga cancha y horario</h3>
+        <p>Al retar, elija la cancha, el día y un horario libre. Si el rival acepta, la cancha queda reservada automáticamente a nombre de quien retó, con las mismas reglas de las reservas normales.</p>
+    </div>
+
+    <div class="rk-card">
+        <h3>3. Registren el resultado</h3>
+        <p>Después del partido, uno de los dos registra el ganador y el marcador (por ejemplo <b>6-4 3-6 10-8</b>, primero los games del ganador). El otro jugador debe confirmarlo.
+            <?php if ($s['ranking.challenge.autoconfirm-days'] > 0): ?>Si no responde en <?= $s['ranking.challenge.autoconfirm-days'] ?> día(s), se confirma automáticamente.<?php endif; ?>
+            Si no está de acuerdo, la administración revisa y decide.</p>
+    </div>
+
+    <div class="rk-card">
+        <h3>4. Puntos</h3>
+        <p>Victoria: <b><?= $s['ranking.points.win'] ?> puntos</b>. Derrota: <b><?= $s['ranking.points.loss'] ?> punto(s)</b> por jugar. Derrota por no presentarse (W.O.): <b><?= $s['ranking.points.walkover-loss'] ?></b>.
+            En empate de puntos se mira: partidos ganados, diferencia de sets y diferencia de games.</p>
+    </div>
+
+    <div class="rk-card">
+        <h3>5. Ascensos y descensos</h3>
+        <p>Al cerrar cada temporada, los <?= $s['ranking.season.promote'] ?> mejores de cada categoría suben a la categoría de arriba y los <?= $s['ranking.season.relegate'] ?> últimos bajan a la de abajo. Para subir hay que haber jugado al menos un partido. En categorías pequeñas se mueve como máximo la mitad de los jugadores.</p>
+        <?php if ($this->categories): ?>
+            <p class="rk-muted">Categorías: <?= $this->escapeHtml(implode(' · ', array_column($this->categories, 'name'))) ?></p>
+        <?php endif; ?>
+    </div>
+</div>

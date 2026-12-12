@@ -1,0 +1,78 @@
+<?php
+
+$this->setup(array(
+    'title' => 'Mi perfil de jugador',
+    'panel' => 'centered-panel',
+    'back' => true,
+));
+
+$me = $this->me;
+$active = $me && $me['status'] == 'active';
+$category = $me && $me['cid'] && isset($this->categories[$me['cid']]) ? $this->categories[$me['cid']] : null;
+
+$value = function ($key, $default = '') use ($me) {
+    return $me ? $me[$key] : $default;
+};
+
+?>
+<div class="rk">
+    <?= $this->partial('ranking/partial/nav.phtml', array('active' => 'profile', 'user' => $this->user)) ?>
+
+    <h1>Mi perfil de jugador</h1>
+
+    <?php if ($active): ?>
+        <p class="rk-lead">
+            Usted está en el ranking<?= $category ? ', en la categoría <b>' . $this->escapeHtml($category['name']) . '</b>' : '' ?>.
+            <a href="<?= $this->url('ranking/player', array('uid' => $me['uid'])) ?>">Ver mi perfil público</a>
+        </p>
+    <?php else: ?>
+        <p class="rk-lead">
+            Al unirse aparecerá en la tabla con su nombre (<b><?= $this->escapeHtml($this->user->need('alias')) ?></b>) y otros jugadores podrán retarle.
+            <?php if ($this->entryCategory): ?>Empieza en <b><?= $this->escapeHtml($this->entryCategory['name']) ?></b>; la administración puede ubicarle en otra categoría según su nivel.<?php endif; ?>
+        </p>
+    <?php endif; ?>
+
+    <form method="post" action="<?= $this->url('ranking/profile') ?>" class="rk-card">
+        <div class="rk-grid-2">
+            <div class="rk-form-field">
+                <label for="rk-hand">Mano con la que juega</label>
+                <select id="rk-hand" name="hand">
+                    <option value="">Prefiero no decir</option>
+                    <option value="diestro"<?= $value('hand') == 'diestro' ? ' selected' : '' ?>>Diestro</option>
+                    <option value="zurdo"<?= $value('hand') == 'zurdo' ? ' selected' : '' ?>>Zurdo</option>
+                </select>
+            </div>
+
+            <div class="rk-form-field">
+                <label for="rk-level">Cómo describe su nivel</label>
+                <input type="text" id="rk-level" name="level_note" maxlength="64" value="<?= $this->escapeHtmlAttr($value('level_note')) ?>" placeholder="Ej.: intermedio, juego hace 3 años">
+            </div>
+        </div>
+
+        <div class="rk-form-field">
+            <label for="rk-availability">Cuándo suele poder jugar</label>
+            <input type="text" id="rk-availability" name="availability" maxlength="255" value="<?= $this->escapeHtmlAttr($value('availability')) ?>" placeholder="Ej.: entre semana después de las 6 p. m. y sábados en la mañana">
+        </div>
+
+        <div class="rk-form-field">
+            <label for="rk-about">Sobre usted (opcional)</label>
+            <textarea id="rk-about" name="about" maxlength="500" placeholder="Algo que quiera contarle a sus rivales"><?= $this->escapeHtml($value('about')) ?></textarea>
+        </div>
+
+        <div class="rk-form-field">
+            <label style="font-weight: normal;">
+                <input type="checkbox" name="notifications" value="1"<?= ! $me || $me['notifications'] ? ' checked' : '' ?>>
+                Avisarme por correo cuando me reten, acepten un reto o deba confirmar un resultado
+            </label>
+        </div>
+
+        <p class="rk-muted rk-small">Los demás jugadores solo ven su nombre, su categoría, sus resultados y lo que escriba aquí. Su correo y su teléfono no se muestran.</p>
+
+        <div class="rk-row">
+            <button type="submit" name="save" value="1" class="rk-btn"><?= $active ? 'Guardar perfil' : 'Unirme al ranking' ?></button>
+            <?php if ($active): ?>
+                <button type="submit" name="leave" value="1" class="rk-btn rk-btn-danger" onclick="return confirm('¿Seguro que quiere salir del ranking? Sus partidos anteriores se conservan.');">Salir del ranking</button>
+            <?php endif; ?>
+        </div>
+    </form>
+</div>

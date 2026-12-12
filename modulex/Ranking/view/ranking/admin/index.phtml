@@ -1,0 +1,83 @@
+<?php
+
+$this->setup(array(
+    'title' => 'Administrar ranking',
+    'panel' => 'centered-panel',
+    'back' => array('Administración' => $this->url('backend')),
+));
+
+$s = $this->settings;
+$fields = array(
+    'ranking.points.win' => array('Puntos por victoria', ''),
+    'ranking.points.loss' => array('Puntos por derrota (por jugar)', ''),
+    'ranking.points.walkover-loss' => array('Puntos por derrota por W.O.', 'Cuando el rival no se presenta'),
+    'ranking.season.promote' => array('Ascienden por categoría', 'Al cerrar la temporada'),
+    'ranking.season.relegate' => array('Descienden por categoría', 'Al cerrar la temporada'),
+    'ranking.challenge.range' => array('Categorías de distancia para retar', '0 = solo su misma categoría'),
+    'ranking.challenge.max-open' => array('Retos abiertos por jugador', '0 = sin límite'),
+    'ranking.challenge.autoconfirm-days' => array('Días para confirmar solo un resultado', '0 = nunca, siempre debe confirmar el rival'),
+);
+
+?>
+<div class="rk">
+    <?= $this->partial('ranking/partial/nav.phtml', array('active' => 'admin', 'user' => $this->user ?? null)) ?>
+
+    <h1>Administrar ranking</h1>
+    <p class="rk-lead">Temporada activa: <b><?= $this->escapeHtml($this->season['name']) ?></b>, desde <?= $this->escapeHtml($this->season['date_start']) ?>.</p>
+
+    <?= $this->partial('ranking/partial/admin-nav.phtml', array('active' => 'index')) ?>
+
+    <?php if ($this->disputed): ?>
+        <div class="rk-card">
+            <div class="rk-spread">
+                <b>Hay <?= (int) $this->disputed ?> resultado(s) en disputa esperando su decisión.</b>
+                <a href="<?= $this->url('ranking/admin/matches', array(), array('query' => array('estado' => 'disputed'))) ?>" class="rk-btn rk-btn-small">Revisar</a>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <h2>Categorías</h2>
+    <p class="rk-muted rk-small">El orden define qué categoría está arriba (1 = la más alta). Los jugadores nuevos entran a la última categoría activa.</p>
+
+    <form method="post" class="rk-card">
+        <div class="rk-table-wrap" style="border: none;">
+            <table class="rk-table">
+                <thead>
+                    <tr><th>Orden</th><th class="rk-name">Nombre</th><th class="rk-name rk-hide-sm">Descripción</th><th>Jugadores</th><th>Activa</th></tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($this->categories as $cid => $c): ?>
+                        <tr>
+                            <td><input type="number" name="categories[<?= (int) $cid ?>][position]" value="<?= (int) $c['position'] ?>" min="1" style="width: 56px;"></td>
+                            <td class="rk-name"><input type="text" name="categories[<?= (int) $cid ?>][name]" value="<?= $this->escapeHtmlAttr($c['name']) ?>" maxlength="64" style="width: 100%;"></td>
+                            <td class="rk-name rk-hide-sm"><input type="text" name="categories[<?= (int) $cid ?>][description]" value="<?= $this->escapeHtmlAttr($c['description']) ?>" maxlength="255" style="width: 100%;"></td>
+                            <td><?= (int) ($this->playersPerCategory[$cid] ?? 0) ?></td>
+                            <td><input type="checkbox" name="categories[<?= (int) $cid ?>][enabled]" value="1"<?= $c['status'] == 'enabled' ? ' checked' : '' ?>></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    <tr>
+                        <td><input type="number" name="new_position" value="<?= count($this->categories) + 1 ?>" min="1" style="width: 56px;"></td>
+                        <td class="rk-name"><input type="text" name="new_name" placeholder="Nueva categoría" maxlength="64" style="width: 100%;"></td>
+                        <td class="rk-name rk-hide-sm"><input type="text" name="new_description" placeholder="Descripción" maxlength="255" style="width: 100%;"></td>
+                        <td></td><td></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <button type="submit" name="save-categories" value="1" class="rk-btn" style="margin-top: 10px;">Guardar categorías</button>
+    </form>
+
+    <h2>Puntos y reglas</h2>
+    <form method="post" class="rk-card">
+        <div class="rk-grid-2">
+            <?php foreach ($fields as $key => $field): ?>
+                <div class="rk-form-field">
+                    <label for="<?= str_replace('.', '_', $key) ?>"><?= $this->escapeHtml($field[0]) ?></label>
+                    <input type="number" min="0" max="99" id="<?= str_replace('.', '_', $key) ?>" name="<?= str_replace('.', '_', $key) ?>" value="<?= (int) $s[$key] ?>">
+                    <?php if ($field[1]): ?><span class="rk-muted rk-small"><?= $this->escapeHtml($field[1]) ?></span><?php endif; ?>
+                </div>
+            <?php endforeach; ?>
+        </div>
+        <button type="submit" name="save-settings" value="1" class="rk-btn">Guardar reglas</button>
+    </form>
+</div>

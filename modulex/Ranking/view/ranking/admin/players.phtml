@@ -1,0 +1,68 @@
+<?php
+
+$this->setup(array(
+    'title' => 'Jugadores del ranking',
+    'panel' => 'centered-panel',
+    'back' => array('Administración' => $this->url('backend')),
+));
+
+?>
+<div class="rk">
+    <?= $this->partial('ranking/partial/nav.phtml', array('active' => 'admin', 'user' => $this->user ?? null)) ?>
+
+    <h1>Jugadores del ranking</h1>
+    <p class="rk-lead">Ubique a cada jugador en su categoría. Los cambios se ven de inmediato en la tabla.</p>
+
+    <?= $this->partial('ranking/partial/admin-nav.phtml', array('active' => 'players')) ?>
+
+    <form method="post" class="rk-card">
+        <h3>Inscribir a un usuario</h3>
+        <div class="rk-grid-2">
+            <div class="rk-form-field">
+                <label for="rk-add">Correo o número de usuario</label>
+                <input type="text" id="rk-add" name="add" placeholder="correo@ejemplo.com">
+            </div>
+            <div class="rk-form-field">
+                <label for="rk-add-cid">Categoría</label>
+                <select id="rk-add-cid" name="add_cid">
+                    <?php foreach ($this->categories as $cid => $c): ?>
+                        <option value="<?= (int) $cid ?>"><?= $this->escapeHtml($c['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        </div>
+        <button type="submit" class="rk-btn">Inscribir</button>
+    </form>
+
+    <?php if (! $this->players): ?>
+        <p class="rk-muted">Todavía nadie se ha unido al ranking.</p>
+    <?php else: ?>
+        <form method="post">
+            <div class="rk-table-wrap">
+                <table class="rk-table">
+                    <thead><tr><th class="rk-name">Jugador</th><th>Categoría</th><th>Activo</th></tr></thead>
+                    <tbody>
+                        <?php foreach ($this->players as $uid => $p): ?>
+                            <tr>
+                                <td class="rk-name">
+                                    <a href="<?= $this->url('ranking/player', array('uid' => $uid)) ?>"><?= $this->escapeHtml($p['alias']) ?></a>
+                                    <div class="rk-muted rk-small"><?= $this->escapeHtml($p['email']) ?><?= $p['level_note'] ? ' &middot; ' . $this->escapeHtml($p['level_note']) : '' ?></div>
+                                </td>
+                                <td>
+                                    <select name="players[<?= (int) $uid ?>][cid]">
+                                        <option value="">Sin categoría</option>
+                                        <?php foreach ($this->categories as $cid => $c): ?>
+                                            <option value="<?= (int) $cid ?>"<?= $cid == $p['cid'] ? ' selected' : '' ?>><?= $this->escapeHtml($c['name']) ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </td>
+                                <td><input type="checkbox" name="players[<?= (int) $uid ?>][active]" value="1"<?= $p['status'] == 'active' ? ' checked' : '' ?>></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+            <button type="submit" class="rk-btn" style="margin-top: 10px;">Guardar jugadores</button>
+        </form>
+    <?php endif; ?>
+</div>

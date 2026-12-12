@@ -1,0 +1,15 @@
+<?php
+$active = $this->active ?? '';
+$items = array(
+    'index' => array('Categorías y puntos', $this->url('ranking/admin')),
+    'players' => array('Jugadores', $this->url('ranking/admin/players')),
+    'matches' => array('Partidos', $this->url('ranking/admin/matches')),
+    'match-new' => array('Registrar partido', $this->url('ranking/admin/match-new')),
+    'season' => array('Temporada', $this->url('ranking/admin/season')),
+);
+?>
+<div class="rk-pills">
+    <?php foreach ($items as $key => $item): ?>
+        <a href="<?= $item[1] ?>" class="rk-chip<?= $key == $active ? ' rk-chip-active' : '' ?>"><?= $this->escapeHtml($item[0]) ?></a>
+    <?php endforeach; ?>
+</div>

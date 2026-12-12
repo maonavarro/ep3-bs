@@ -1,0 +1,66 @@
+<?php
+
+$p = $this->player;
+
+$this->setup(array(
+    'title' => 'Jugador',
+    'panel' => 'centered-panel',
+    'back' => array('Ranking' => $this->url('ranking')),
+));
+
+$s = $this->standing;
+
+?>
+<div class="rk">
+    <?= $this->partial('ranking/partial/nav.phtml', array('active' => $this->isMe ? 'profile' : '', 'user' => $this->user)) ?>
+
+    <div class="rk-spread">
+        <div>
+            <h1><?= $this->escapeHtml($p['alias']) ?></h1>
+            <p class="rk-lead">
+                <?= $this->category ? $this->escapeHtml($this->category['name']) : 'Sin categoría' ?>
+                <?php if ($s && $s['rank']): ?>&middot; puesto <?= (int) $s['rank'] ?> en su categoría<?php endif; ?>
+                <?php if ($p['status'] != 'active'): ?>&middot; <span class="rk-tag">No está activo</span><?php endif; ?>
+            </p>
+        </div>
+        <?php if (! $this->isMe): ?>
+            <?php if (! $this->blocker): ?>
+                <a href="<?= $this->url('ranking/challenge-new', array('uid' => $p['uid'])) ?>" class="rk-btn">Retar a <?= $this->escapeHtml($p['alias']) ?></a>
+            <?php else: ?>
+                <span class="rk-muted rk-small" style="max-width: 320px;"><?= $this->escapeHtml($this->blocker) ?></span>
+            <?php endif; ?>
+        <?php else: ?>
+            <a href="<?= $this->url('ranking/profile') ?>" class="rk-btn rk-btn-light">Editar mi perfil</a>
+        <?php endif; ?>
+    </div>
+
+    <div class="rk-stats">
+        <div class="rk-stat"><b><?= $s ? (int) $s['points'] : 0 ?></b><span>Puntos</span></div>
+        <div class="rk-stat"><b><?= $s ? (int) $s['played'] : 0 ?></b><span>Jugados</span></div>
+        <div class="rk-stat"><b><?= $s ? (int) $s['won'] : 0 ?></b><span>Ganados</span></div>
+        <div class="rk-stat"><b><?= $s && $s['played'] ? round(100 * $s['won'] / $s['played']) . '%' : '–' ?></b><span>Efectividad</span></div>
+    </div>
+
+    <?php if ($p['hand'] || $p['level_note'] || $p['availability'] || $p['about']): ?>
+        <div class="rk-card">
+            <?php if ($p['hand']): ?><p><b>Juega:</b> <?= $this->escapeHtml(ucfirst($p['hand'])) ?></p><?php endif; ?>
+            <?php if ($p['level_note']): ?><p><b>Nivel:</b> <?= $this->escapeHtml($p['level_note']) ?></p><?php endif; ?>
+            <?php if ($p['availability']): ?><p><b>Disponibilidad:</b> <?= $this->escapeHtml($p['availability']) ?></p><?php endif; ?>
+            <?php if ($p['about']): ?><p><?= nl2br($this->escapeHtml($p['about'])) ?></p><?php endif; ?>
+        </div>
+    <?php endif; ?>
+
+    <h2>Partidos de esta temporada y anteriores</h2>
+
+    <?php if (! $this->matches): ?>
+        <p class="rk-muted">Todavía no tiene partidos.</p>
+    <?php endif; ?>
+
+    <?php foreach ($this->matches as $match): ?>
+        <?= $this->partial('ranking/partial/match-line.phtml', array(
+            'match' => $match,
+            'uid' => $p['uid'],
+            'link' => in_array($this->user->need('uid'), array($match['challenger_uid'], $match['rival_uid'])) ? $this->url('ranking/challenge', array('mid' => $match['mid'])) : null,
+        )) ?>
+    <?php endforeach; ?>
+</div>
