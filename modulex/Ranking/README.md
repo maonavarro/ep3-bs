@@ -2,7 +2,7 @@
 
 Agrega al sistema de reservas:
 
-- **Perfiles de jugador**: cada usuario decide si se une al ranking (nadie queda inscrito por defecto y la administración no puede inscribir a nadie, solo moverlo de categoría o sacarlo) (mano, nivel, disponibilidad, presentación y aviso por correo). Solo se muestra su nombre; nunca su correo ni su teléfono.
+- **Perfiles de jugador**: cada usuario decide si se une al ranking (al unirse elige su categoría inicial; nadie queda inscrito por defecto y la administración no puede inscribir a nadie, solo moverlo de categoría o sacarlo) (mano, nivel, disponibilidad, presentación y aviso por correo). Solo se muestra su nombre; nunca su correo ni su teléfono.
 - **Ranking por categorías**: tabla por categoría con puntos, partidos jugados/ganados/perdidos, diferencia de sets y últimos resultados. Zonas de ascenso y descenso.
 - **Temporadas**: al cerrar una temporada se guarda la tabla final, suben los mejores y bajan los últimos de cada categoría (configurable) y empieza una temporada nueva. Las temporadas anteriores se pueden consultar.
 - **Retos entre jugadores**: un jugador reta a otro eligiendo cancha, día y un horario libre (se muestran solo los horarios libres). Si el rival acepta, la cancha se reserva con el sistema de reservas normal, a nombre de quien retó y con sus mismas reglas.
