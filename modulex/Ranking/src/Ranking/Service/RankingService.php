@@ -467,6 +467,44 @@ class RankingService
     }
 
     /**
+     * Short public label of a player in the ranking, e.g. "Ranking #3 categoría B" (position in the active season and category).
+     * Only uses what the ranking table already shows.
+     */
+    public function getPublicRankLabel($uid, $compact = false)
+    {
+        $player = $this->getPlayer($uid);
+
+        if (! ($player && $player['cid'])) {
+            return $compact ? '' : 'Ranking';
+        }
+
+        $category = $this->getCategory($player['cid']);
+        $name = $category ? $category['name'] : '';
+        $short = preg_match('/\(([^)]+)\)\s*$/', $name, $m) ? $m[1] : $name;
+
+        $rank = null;
+        $season = $this->getActiveSeason();
+
+        if ($season) {
+            $standings = $this->getStandings($season['seid']);
+
+            foreach ($standings[$player['cid']] ?? array() as $row) {
+                if ($row['uid'] == $uid) {
+                    $rank = $row['rank'];
+                    break;
+                }
+            }
+        }
+
+        if ($compact) {
+            /* Fits a calendar cell: "#3A" */
+            return ($rank ? '#' . $rank : '') . mb_substr($short, 0, 3);
+        }
+
+        return trim('Ranking' . ($rank ? ' #' . $rank : '') . ($short !== '' ? ' categoría ' . $short : ''));
+    }
+
+    /**
      * Closes the active season, saves the final table, applies promotions and relegations
      * and starts a new season.
      */

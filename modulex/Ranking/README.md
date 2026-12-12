@@ -15,12 +15,13 @@ Agrega al sistema de reservas:
 ## Instalación
 
 1. Copiar la carpeta `modulex/Ranking` dentro de `modulex/` de la instalación. Se carga sola.
-2. Copiar también los cinco archivos del sistema que cambian (enlaces y un aviso de PHP):
+2. Copiar también los seis archivos del sistema que cambian (enlaces y un aviso de PHP):
    - `module/Frontend/view/frontend/index/userpanel.online.phtml` (botón "Ranking" junto a "Mis reservas")
    - `module/Backend/view/backend/index/index.phtml` (entrada "Ranking" en Administración)
    - `data/res/i18n/es-CO/backend.php` (texto de esa entrada)
    - `src/Zend/Mvc/src/Router/Http/Part.php` (evita un aviso "Deprecated: trim()" en PHP 8.1+)
    - `module/Base/view/layout/layout.phtml` (aviso de retos en la sesión del jugador)
+   - `module/Calendar/src/Calendar/View/Helper/Cell/Render/OccupiedForVisitors.php` (la casilla de un reto muestra "Reto #3A vs #5B" en vez de "Ocupado")
 3. Abrir `/ranking` con un usuario. Las tablas `bs_rank_*` se crean solas la primera vez (también están en `data/schema.sql`), con tres categorías de ejemplo: Primera (A), Segunda (B) y Tercera (C).
 
 Para desactivar el módulo basta con renombrar la carpeta a `!Ranking`. No modifica ninguna tabla existente: solo agrega tablas nuevas y reservas normales.

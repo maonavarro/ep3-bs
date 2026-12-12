@@ -240,7 +240,9 @@ class ChallengeService
 
         if ($booking) {
             /* The court was held when the challenge was sent: now it is a confirmed match */
-            $booking->setMeta('notes', sprintf('Reto del ranking: %s vs. %s', $match['challenger_alias'], $match['rival_alias']));
+            $booking->setMeta('notes', sprintf('%s (%s vs. %s)', $this->bookingLabel($match['challenger_uid'], $match['rival_uid'], true),
+                $match['challenger_alias'], $match['rival_alias']));
+            $booking->setMeta('custom-name', $this->bookingLabel($match['challenger_uid'], $match['rival_uid']));
             $this->bookingManager->save($booking);
         } else {
             /* Older challenges (or a held court that was freed): book now */
@@ -718,11 +720,27 @@ class ChallengeService
         return $this->bookingService->createSingle($challenger, $byproducts['square'], 1,
             $byproducts['dateStart'], $byproducts['dateEnd'], array(), array(
                 'player-names' => serialize(array(array('name' => 'pn-1', 'value' => $rival->need('alias')))),
-                'notes' => $pending
-                    ? sprintf('Reto del ranking: %s vs. %s (esperando respuesta del rival)', $challenger->need('alias'), $rival->need('alias'))
-                    : sprintf('Reto del ranking: %s vs. %s', $challenger->need('alias'), $rival->need('alias')),
+                'notes' => sprintf('%s (%s vs. %s)%s', $this->bookingLabel($challenger->need('uid'), $rivalUid, true),
+                    $challenger->need('alias'), $rival->need('alias'), $pending ? ', esperando respuesta del rival' : ''),
                 'ranking-match' => $mid,
+                'custom-name' => $this->bookingLabel($challenger->need('uid'), $rivalUid),
             ));
+    }
+
+    /**
+     * What the calendar shows on the court. The cell is narrow, so the short form is used there: "Reto #3A vs #5B"
+     * (position in the ranking and category); the long form ("Reto: Ranking #3 categoría A vs. Ranking #5 categoría B")
+     * goes in the booking notes.
+     */
+    public function bookingLabel($challengerUid, $rivalUid, $long = false)
+    {
+        if ($long) {
+            return sprintf('Reto: %s vs. %s',
+                $this->ranking->getPublicRankLabel($challengerUid), $this->ranking->getPublicRankLabel($rivalUid));
+        }
+
+        return mb_substr(trim(sprintf('Reto %s vs %s',
+            $this->ranking->getPublicRankLabel($challengerUid, true), $this->ranking->getPublicRankLabel($rivalUid, true))), 0, 64);
     }
 
     protected function cancelBooking(array $match)
