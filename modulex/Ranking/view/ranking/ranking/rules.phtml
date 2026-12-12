@@ -22,14 +22,14 @@ $s = $this->settings;
 
     <div class="rk-card">
         <h3>2. Proponga cancha y horario</h3>
-        <p>Al retar, elija la cancha, el día y un horario libre. Si el rival acepta, la cancha queda reservada automáticamente a nombre de quien retó, con las mismas reglas de las reservas normales.</p>
+        <p>Al retar, elija la cancha, el día y un horario libre. La cancha queda apartada de inmediato a nombre de quien retó, con las mismas reglas de las reservas normales. Si el rival acepta, el partido queda confirmado; si rechaza o no responde a tiempo<?= $s["ranking.challenge.answer-hours"] > 0 ? sprintf(" (%s hora(s) antes del partido)", $s["ranking.challenge.answer-hours"]) : "" ?>, la cancha se libera sola.</p>
         <p>Si quieren coordinar por WhatsApp, cada uno puede activar en su perfil la opción de compartir su celular: solo lo ve su rival y solo mientras el reto esté activo.</p>
         <p>¿No pueden jugar? Antes de que empiece el partido, cualquiera de los dos puede <b>cancelar</b> el reto (con un motivo) o <b>proponer otra fecha u hora</b>. La reserva se cancela y la cancha queda libre, y al rival le llega un correo y un aviso al entrar. Cancelar o reprogramar no quita puntos.</p>
     </div>
 
     <div class="rk-card">
         <h3>3. Registren el resultado</h3>
-        <p>Después del partido, uno de los dos registra el ganador y el marcador (por ejemplo <b>6-4 3-6 10-8</b>, primero los games del ganador). El otro jugador debe confirmarlo.
+        <p>Solo cuentan los partidos de un reto aceptado con la cancha reservada. Después de la hora del partido, uno de los dos registra el ganador y el marcador (por ejemplo <b>6-4 3-6 10-8</b>, primero los games del ganador). El otro jugador debe confirmarlo.
             <?php if ($s['ranking.challenge.autoconfirm-days'] > 0): ?>Si no responde en <?= $s['ranking.challenge.autoconfirm-days'] ?> día(s), se confirma automáticamente.<?php endif; ?>
             Si no está de acuerdo, la administración revisa y decide.</p>
     </div>

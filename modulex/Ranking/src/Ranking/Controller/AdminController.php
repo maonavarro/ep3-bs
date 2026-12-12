@@ -228,9 +228,9 @@ class AdminController extends AbstractActionController
                 $b = (int) ($post['player_b'] ?? 0);
                 $winner = ($post['winner'] ?? '') == 'b' ? $b : $a;
 
-                $this->challenges()->adminRecord($a, $b, $winner, $post['score'] ?? '', $post['date'] ?? '');
+                $this->challenges()->adminRecord($a, $b, $winner, $post['score'] ?? '', $post['date'] ?? '', $post['reason'] ?? '');
 
-                $this->flashMessenger()->addSuccessMessage('Partido registrado. Ya cuenta para el ranking.');
+                $this->flashMessenger()->addSuccessMessage('Ajuste manual registrado. Ya cuenta para el ranking y queda marcado como ajuste de la administración.');
 
                 return $this->back('ranking/admin/matches');
             } catch (RuntimeException $e) {

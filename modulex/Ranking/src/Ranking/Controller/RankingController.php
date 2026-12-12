@@ -349,7 +349,7 @@ class RankingController extends AbstractActionController
                     $mid = $challengeService->create($user, $rivalUid, $values['sid'], $values['date'],
                         $start->format('H:i'), $timeEnd, $values['message']);
 
-                    $this->flashMessenger()->addSuccessMessage(sprintf('Reto enviado a %s. Le avisaremos por correo cuando responda.', $rival['alias']));
+                    $this->flashMessenger()->addSuccessMessage(sprintf('Reto enviado a %s y cancha apartada a su nombre. Le avisaremos por correo cuando responda.', $rival['alias']));
                 }
 
                 return $this->redirect()->toRoute('ranking/challenge', array('mid' => $mid));
@@ -487,7 +487,7 @@ class RankingController extends AbstractActionController
                 switch ($action) {
                     case 'accept':
                         $challengeService->accept($user, $mid);
-                        $this->flashMessenger()->addSuccessMessage('¡Reto aceptado! La cancha quedó reservada. Aparece en el calendario y en "Mis reservas" del retador.');
+                        $this->flashMessenger()->addSuccessMessage('¡Reto aceptado! La cancha quedó reservada. Aparece en el calendario y en "Mis reservas" de quien retó.');
                         break;
                     case 'reject':
                         $challengeService->reject($user, $mid, $this->params()->fromPost('note'));
@@ -541,6 +541,7 @@ class RankingController extends AbstractActionController
             'started' => $ranking->hasStarted($match),
             'slot' => $challengeService->describeSlot($match, false),
             'autoconfirmDays' => $ranking->getSettingInt('ranking.challenge.autoconfirm-days'),
+            'answerHours' => $ranking->getSettingInt('ranking.challenge.answer-hours'),
             'canCancel' => $isPlayer && ! $challengeService->getCancelBlocker($user, $match),
             'sharedPhone' => $isPlayer ? $challengeService->getSharedPhone($match, $uid) : null,
             'meSharing' => $isPlayer && ($me = $ranking->getPlayer($uid)) && $me['share_phone'],

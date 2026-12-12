@@ -34,10 +34,10 @@ $date = $m['date'] ? $this->dateFormat(new DateTime($m['date']), IntlDateFormatt
             </div>
             <div class="rk-muted rk-small">
                 <?= $date ?><?= $m['time_start'] ? ', ' . substr($m['time_start'], 0, 5) : '' ?><?= $m['square_name'] ? ' &middot; ' . $this->escapeHtml($this->option('subject.square.type') . ' ' . $m['square_name']) : '' ?>
-                <?= $m['type'] == 'admin' ? ' &middot; registrado por la administración' : '' ?>
+                <?= $m['type'] == 'admin' ? ' &middot; <b>ajuste manual de la administración</b>' : '' ?>
             </div>
             <?php if ($result): ?><div class="rk-small"><b><?= $this->escapeHtml($result) ?></b></div><?php endif; ?>
-            <?php if ($m['status'] == 'cancelled' && $m['note']): ?><div class="rk-muted rk-small"><?= $this->escapeHtml($m['note']) ?></div><?php endif; ?>
+            <?php if (($m['status'] == 'cancelled' || $m['type'] == 'admin') && $m['note']): ?><div class="rk-muted rk-small"><?= $this->escapeHtml($m['note']) ?></div><?php endif; ?>
         </div>
         <div class="rk-row">
             <span class="rk-tag <?= $statusClass[$m['status']] ?? '' ?>"><?= RankingService::getStatusLabel($m['status']) ?></span>

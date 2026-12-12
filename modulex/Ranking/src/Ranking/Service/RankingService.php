@@ -40,6 +40,7 @@ class RankingService
         'ranking.challenge.range' => '1',
         'ranking.challenge.max-open' => '3',
         'ranking.challenge.autoconfirm-days' => '3',
+        'ranking.challenge.answer-hours' => '3',
     );
 
     protected $db;
@@ -719,14 +720,26 @@ class RankingService
 
         $this->maintained = true;
 
-        $this->execute('UPDATE bs_rank_matches SET status = \'expired\', updated = ?
-            WHERE status = \'pending\' AND date IS NOT NULL AND TIMESTAMP(date, time_start) < ?',
-            array($this->now(), $this->now()));
-
+        /* Challenges whose booking was cancelled in the calendar are cancelled too */
         $this->execute('UPDATE bs_rank_matches m JOIN bs_bookings b ON b.bid = m.bid
             SET m.status = \'cancelled\', m.updated = ?, m.note = \'La reserva fue cancelada en el calendario\'
-            WHERE m.status = \'accepted\' AND b.status = \'cancelled\'',
+            WHERE m.status IN (\'pending\', \'accepted\') AND b.status = \'cancelled\'',
             array($this->now()));
+
+        /* Unanswered challenges expire N hours before the match (or at its start if sent later than that) */
+        $hours = $this->getSettingInt('ranking.challenge.answer-hours');
+        $deadline = (new DateTime())->modify('+' . $hours . ' hours')->format('Y-m-d H:i:s');
+
+        $this->execute('UPDATE bs_rank_matches SET status = \'expired\', updated = ?,
+            note = \'Vencido: el rival no respondió a tiempo. La cancha quedó libre.\'
+            WHERE status = \'pending\' AND date IS NOT NULL AND (TIMESTAMP(date, time_start) < ?
+                OR (TIMESTAMP(date, time_start) < ? AND created < TIMESTAMP(date, time_start) - INTERVAL ? HOUR))',
+            array($this->now(), $this->now(), $deadline, $hours));
+
+        /* The court held for an expired challenge is freed */
+        $this->execute('UPDATE bs_bookings b JOIN bs_rank_matches m ON m.bid = b.bid
+            SET b.status = \'cancelled\'
+            WHERE m.status = \'expired\' AND b.status <> \'cancelled\'');
 
         $days = $this->getSettingInt('ranking.challenge.autoconfirm-days');
 

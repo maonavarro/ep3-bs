@@ -18,11 +18,11 @@ $this->setup(array(
         <div class="rk-card rk-small">
             <p style="margin-top: 0;"><b>Horario actual:</b> <?= $this->escapeHtml(ucfirst($this->replacedSlot)) ?><?= $this->replaced['square_name'] ? ', ' . $this->escapeHtml($this->replaced['square_name']) : '' ?></p>
             <p style="margin-bottom: 0;">Al enviar la nueva propuesta, el horario actual se cancela<?= $this->replaced['status'] == 'accepted' ? ' y su reserva queda libre' : '' ?>.
-                <?= $this->escapeHtml($rival['alias']) ?> deberá aceptar el nuevo horario; si acepta, la cancha queda reservada a su nombre. No se pierden puntos.</p>
+                El nuevo horario queda apartado a su nombre hasta que <?= $this->escapeHtml($rival['alias']) ?> responda. No se pierden puntos.</p>
         </div>
     <?php else: ?>
         <h1>Retar a <?= $this->escapeHtml($rival['alias']) ?></h1>
-        <p class="rk-lead">Elija cancha, día y un horario libre. Si <?= $this->escapeHtml($rival['alias']) ?> acepta, la cancha queda reservada a su nombre.</p>
+        <p class="rk-lead">Elija cancha, día y un horario libre. Al enviar el reto la cancha queda apartada a su nombre; si <?= $this->escapeHtml($rival['alias']) ?> rechaza o no responde a tiempo, se libera sola.</p>
     <?php endif; ?>
 
     <?php if ($rival['availability']): ?>

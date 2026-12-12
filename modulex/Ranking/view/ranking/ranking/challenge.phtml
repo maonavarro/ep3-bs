@@ -77,10 +77,10 @@ $this->setup(array(
         <?php if ($m['status'] == 'pending' && $iAmRival): ?>
             <div class="rk-card">
                 <h3><?= $this->escapeHtml($m['challenger_alias']) ?> le retó. ¿Acepta?</h3>
-                <p class="rk-muted rk-small">Al aceptar, la cancha queda reservada a nombre de <?= $this->escapeHtml($m['challenger_alias']) ?>.</p>
+                <p class="rk-muted rk-small">La cancha ya está apartada a nombre de <?= $this->escapeHtml($m['challenger_alias']) ?>. Si acepta, queda confirmada; si rechaza o no responde a tiempo, se libera.</p>
                 <form method="post" class="rk-row">
                     <input type="hidden" name="do" value="accept">
-                    <button type="submit" class="rk-btn">Aceptar y reservar</button>
+                    <button type="submit" class="rk-btn">Aceptar reto</button>
                 </form>
             </div>
             <form method="post" class="rk-card" id="rechazar">
@@ -97,6 +97,7 @@ $this->setup(array(
         <?php if ($m['status'] == 'pending' && $iAmChallenger): ?>
             <div class="rk-card">
                 <p>Esperando a que <?= $this->escapeHtml($other) ?> responda. Le avisaremos por correo.</p>
+                <p class="rk-muted rk-small">La cancha está apartada a su nombre<?= $this->answerHours > 0 ? sprintf(' hasta %s hora(s) antes del partido', $this->answerHours) : '' ?>; si <?= $this->escapeHtml($other) ?> rechaza o no responde a tiempo, se libera sola.</p>
                 <a href="<?= $rescheduleUrl ?>" class="rk-btn rk-btn-light">Proponer otra fecha u hora</a>
             </div>
             <form method="post" class="rk-card" id="cancelar" onsubmit="return confirm('¿Cancelar este reto?');">

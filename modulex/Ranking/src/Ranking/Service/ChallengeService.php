@@ -165,7 +165,7 @@ class ChallengeService
             throw new RuntimeException($blocker);
         }
 
-        $this->checkSlot($challenger, $sid, $date, $timeStart, $timeEnd);
+        $byproducts = $this->checkSlot($challenger, $sid, $date, $timeStart, $timeEnd);
 
         $me = $this->ranking->getPlayer($challenger->need('uid'));
         $rival = $this->ranking->getPlayer($rivalUid);
@@ -188,6 +188,17 @@ class ChallengeService
             'updated' => $this->ranking->now(),
         ));
 
+        /* The court is held from now, with the regular booking system and in the name of the challenger */
+        try {
+            $booking = $this->book($challenger, $mid, $byproducts, $rival['uid'], true);
+        } catch (Exception $e) {
+            $this->ranking->execute('DELETE FROM bs_rank_matches WHERE mid = ?', array($mid));
+
+            throw new RuntimeException('No se pudo apartar la cancha: ' . $e->getMessage());
+        }
+
+        $this->ranking->update('bs_rank_matches', array('bid' => $booking->need('bid')), 'mid', $mid);
+
         $match = $this->ranking->getMatch($mid);
 
         if ($replacesMid) {
@@ -196,7 +207,7 @@ class ChallengeService
         }
 
         $this->notify($rival['uid'], 'Nuevo reto de ' . $match['challenger_alias'],
-            sprintf("%s le ha retado a un partido del ranking.\r\n\r\n%s%s\r\n\r\nPara aceptarlo o rechazarlo entre a:\r\n%s",
+            sprintf("%s le ha retado a un partido del ranking. La cancha ya quedó apartada.\r\n\r\n%s%s\r\n\r\nPara aceptarlo o rechazarlo entre a:\r\n%s",
                 $match['challenger_alias'], $this->describeSlot($match),
                 $match['message'] ? "\r\nMensaje: " . $match['message'] : '',
                 $this->link($mid)));
@@ -213,20 +224,32 @@ class ChallengeService
         }
 
         $challenger = $this->userManager->get($match['challenger_uid']);
+        $booking = null;
 
-        $timeStart = substr($match['time_start'], 0, 5);
-        $timeEnd = substr($match['time_end'], 0, 5);
+        if ($match['bid']) {
+            try {
+                $booking = $this->bookingManager->get($match['bid']);
+            } catch (RuntimeException $e) {
+                $booking = null;
+            }
 
-        $byproducts = $this->checkSlot($challenger, $match['sid'], $match['date'], $timeStart, $timeEnd);
+            if ($booking && $booking->need('status') == 'cancelled') {
+                $booking = null;
+            }
+        }
 
-        /* The court is booked with the regular booking system, in the name of the challenger */
+        if ($booking) {
+            /* The court was held when the challenge was sent: now it is a confirmed match */
+            $booking->setMeta('notes', sprintf('Reto del ranking: %s vs. %s', $match['challenger_alias'], $match['rival_alias']));
+            $this->bookingManager->save($booking);
+        } else {
+            /* Older challenges (or a held court that was freed): book now */
+            $timeStart = substr($match['time_start'], 0, 5);
+            $timeEnd = substr($match['time_end'], 0, 5);
 
-        $booking = $this->bookingService->createSingle($challenger, $byproducts['square'], 1,
-            $byproducts['dateStart'], $byproducts['dateEnd'], array(), array(
-                'player-names' => serialize(array(array('name' => 'pn-1', 'value' => $match['rival_alias']))),
-                'notes' => sprintf('Reto del ranking: %s vs. %s', $match['challenger_alias'], $match['rival_alias']),
-                'ranking-match' => $mid,
-            ));
+            $byproducts = $this->checkSlot($challenger, $match['sid'], $match['date'], $timeStart, $timeEnd);
+            $booking = $this->book($challenger, $mid, $byproducts, $match['rival_uid'], false);
+        }
 
         $this->ranking->update('bs_rank_matches', array(
             'status' => RankingService::STATUS_ACCEPTED,
@@ -251,6 +274,8 @@ class ChallengeService
 
         $note = mb_substr(trim(strip_tags((string) $note)), 0, 500);
 
+        $this->cancelBooking($match);
+
         $this->ranking->update('bs_rank_matches', array(
             'status' => RankingService::STATUS_REJECTED,
             'note' => $note,
@@ -258,7 +283,7 @@ class ChallengeService
         ), 'mid', $mid);
 
         $this->notify($match['challenger_uid'], $match['rival_alias'] . ' no aceptó su reto',
-            sprintf("%s no aceptó el reto propuesto para %s.%s\r\n\r\nPuede proponer otro horario desde el ranking:\r\n%s",
+            sprintf("%s no aceptó el reto propuesto para %s.%s\r\nLa cancha que estaba apartada quedó libre.\r\n\r\nPuede proponer otro horario desde el ranking:\r\n%s",
                 $match['rival_alias'], $this->describeSlot($match, false),
                 $note ? "\r\nMotivo: " . $note : '', $this->link()));
     }
@@ -310,11 +335,9 @@ class ChallengeService
             throw new RuntimeException('Cuéntele a su rival por qué cancela el reto.');
         }
 
-        $hadBooking = $match['status'] == RankingService::STATUS_ACCEPTED && $match['bid'];
+        $hadBooking = (bool) $match['bid'];
 
-        if ($match['status'] == RankingService::STATUS_ACCEPTED) {
-            $this->cancelBooking($match);
-        }
+        $this->cancelBooking($match);
 
         $note = ($replacedBy ? 'Reprogramado por ' : 'Cancelado por ') . $user->need('alias') . ($reason ? ': ' . $reason : '');
 
@@ -375,7 +398,7 @@ class ChallengeService
                 $user->need('alias'), $this->describeSlot($match, false),
                 $reason ? "\r\nMotivo: " . $reason : '',
                 $this->describeSlot($new),
-                $match['status'] == RankingService::STATUS_ACCEPTED && $match['bid'] ? ' y su cancha se liberó' : '',
+                $match['bid'] ? ' y su cancha se liberó' : '',
                 $this->link($newMid)));
 
         return $newMid;
@@ -444,6 +467,10 @@ class ChallengeService
 
         if ($match['status'] != RankingService::STATUS_ACCEPTED) {
             throw new RuntimeException('El resultado de este reto ya no se puede registrar.');
+        }
+
+        if (! $this->hasActiveBooking($match)) {
+            throw new RuntimeException('Solo se puede registrar el resultado de un reto aceptado con la cancha reservada.');
         }
 
         if (! $this->ranking->hasStarted($match)) {
@@ -546,6 +573,14 @@ class ChallengeService
     {
         $match = $this->needMatch($mid);
 
+        /* Only matches that went through an accepted challenge with a booked court, once played (or manual adjustments) */
+        $played = in_array($match['status'], array(RankingService::STATUS_REPORTED, RankingService::STATUS_DISPUTED, RankingService::STATUS_CONFIRMED))
+            || ($match['status'] == RankingService::STATUS_ACCEPTED && $this->ranking->hasStarted($match));
+
+        if (! $played || ($match['type'] != 'admin' && ! $match['bid'])) {
+            throw new RuntimeException('Solo se puede definir el resultado de un reto aceptado, con cancha reservada y cuyo partido ya empezó.');
+        }
+
         if (! in_array($winnerUid, array($match['challenger_uid'], $match['rival_uid']))) {
             throw new RuntimeException('Elija el ganador.');
         }
@@ -579,7 +614,7 @@ class ChallengeService
     {
         $match = $this->needMatch($mid);
 
-        if ($match['status'] == RankingService::STATUS_ACCEPTED && ! $this->ranking->hasStarted($match)) {
+        if (in_array($match['status'], array(RankingService::STATUS_PENDING, RankingService::STATUS_ACCEPTED)) && ! $this->ranking->hasStarted($match)) {
             $this->cancelBooking($match);
         }
 
@@ -593,8 +628,14 @@ class ChallengeService
     /**
      * Registers a match that was played outside of a challenge (counts immediately).
      */
-    public function adminRecord($uidA, $uidB, $winnerUid, $score, $date)
+    public function adminRecord($uidA, $uidB, $winnerUid, $score, $date, $reason = '')
     {
+        $reason = mb_substr(trim(strip_tags((string) $reason)), 0, 400);
+
+        if (mb_strlen($reason) < 5) {
+            throw new RuntimeException('Escriba el motivo del ajuste manual (por ejemplo, el torneo o la jornada en que se jugó).');
+        }
+
         $a = $this->ranking->getPlayer($uidA);
         $b = $this->ranking->getPlayer($uidB);
 
@@ -633,7 +674,7 @@ class ChallengeService
             'games_loser' => $parsed['games_loser'],
             'walkover' => $parsed['walkover'],
             'confirmed_at' => $this->ranking->now(),
-            'note' => 'Registrado por la administración',
+            'note' => 'Ajuste manual de la administración: ' . $reason,
             'created' => $this->ranking->now(),
             'updated' => $this->ranking->now(),
         ));
@@ -652,6 +693,36 @@ class ChallengeService
         }
 
         return $match;
+    }
+
+    /**
+     * Whether the court of this match is booked (a result can only be registered for a booked challenge).
+     */
+    public function hasActiveBooking(array $match)
+    {
+        if (! $match['bid']) {
+            return false;
+        }
+
+        try {
+            return $this->bookingManager->get($match['bid'])->need('status') != 'cancelled';
+        } catch (RuntimeException $e) {
+            return false;
+        }
+    }
+
+    protected function book(User $challenger, $mid, array $byproducts, $rivalUid, $pending)
+    {
+        $rival = $this->userManager->get($rivalUid);
+
+        return $this->bookingService->createSingle($challenger, $byproducts['square'], 1,
+            $byproducts['dateStart'], $byproducts['dateEnd'], array(), array(
+                'player-names' => serialize(array(array('name' => 'pn-1', 'value' => $rival->need('alias')))),
+                'notes' => $pending
+                    ? sprintf('Reto del ranking: %s vs. %s (esperando respuesta del rival)', $challenger->need('alias'), $rival->need('alias'))
+                    : sprintf('Reto del ranking: %s vs. %s', $challenger->need('alias'), $rival->need('alias')),
+                'ranking-match' => $mid,
+            ));
     }
 
     protected function cancelBooking(array $match)
