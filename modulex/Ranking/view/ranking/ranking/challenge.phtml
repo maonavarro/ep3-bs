@@ -1,0 +1,139 @@
+<?php
+
+use Ranking\Service\RankingService;
+
+$m = $this->match;
+$uid = $this->user->need('uid');
+$iAmChallenger = $m['challenger_uid'] == $uid;
+$iAmRival = $m['rival_uid'] == $uid;
+$other = $iAmChallenger ? $m['rival_alias'] : $m['challenger_alias'];
+$winnerAlias = $m['winner_uid'] == $m['challenger_uid'] ? $m['challenger_alias'] : $m['rival_alias'];
+
+$this->setup(array(
+    'title' => 'Reto',
+    'panel' => 'centered-panel',
+    'back' => array('Mis retos' => $this->url('ranking/challenges')),
+));
+
+?>
+<div class="rk">
+    <?= $this->partial('ranking/partial/nav.phtml', array('active' => 'challenges', 'user' => $this->user)) ?>
+
+    <div class="rk-spread">
+        <h1><?= $this->escapeHtml($m['challenger_alias']) ?> <span class="rk-muted">vs.</span> <?= $this->escapeHtml($m['rival_alias']) ?></h1>
+        <span class="rk-tag"><?= RankingService::getStatusLabel($m['status']) ?></span>
+    </div>
+
+    <div class="rk-card">
+        <?php if ($this->slot): ?>
+            <p><b>Cuándo:</b> <?= $this->escapeHtml(ucfirst($this->slot)) ?></p>
+        <?php endif; ?>
+        <?php if ($m['square_name']): ?>
+            <p><b><?= $this->escapeHtml($this->option('subject.square.type')) ?>:</b> <?= $this->escapeHtml($m['square_name']) ?>
+                <?php if ($m['bid']): ?><span class="rk-tag rk-tag-ok">Reservada</span><?php endif; ?></p>
+        <?php endif; ?>
+        <?php if ($m['message']): ?>
+            <p><b>Mensaje de <?= $this->escapeHtml($m['challenger_alias']) ?>:</b> <?= nl2br($this->escapeHtml($m['message'])) ?></p>
+        <?php endif; ?>
+        <?php if ($m['winner_uid'] && in_array($m['status'], array('reported', 'confirmed', 'disputed'))): ?>
+            <p><b>Resultado:</b> ganó <?= $this->escapeHtml($winnerAlias) ?>, <?= $this->escapeHtml($m['score']) ?></p>
+        <?php endif; ?>
+        <?php if ($m['note']): ?>
+            <p class="rk-muted"><b>Nota:</b> <?= $this->escapeHtml($m['note']) ?></p>
+        <?php endif; ?>
+    </div>
+
+    <?php if ($this->isPlayer): ?>
+
+        <?php if ($m['status'] == 'pending' && $iAmRival): ?>
+            <div class="rk-card">
+                <h3><?= $this->escapeHtml($m['challenger_alias']) ?> le retó. ¿Acepta?</h3>
+                <p class="rk-muted rk-small">Al aceptar, la cancha queda reservada a nombre de <?= $this->escapeHtml($m['challenger_alias']) ?>.</p>
+                <form method="post" class="rk-row">
+                    <input type="hidden" name="do" value="accept">
+                    <button type="submit" class="rk-btn">Aceptar y reservar</button>
+                </form>
+            </div>
+            <form method="post" class="rk-card">
+                <input type="hidden" name="do" value="reject">
+                <div class="rk-form-field">
+                    <label for="rk-note">¿No puede? Cuéntele por qué (opcional)</label>
+                    <input type="text" id="rk-note" name="note" maxlength="500" placeholder="Ej.: ese día no puedo, ¿qué tal el sábado?">
+                </div>
+                <button type="submit" class="rk-btn rk-btn-danger">Rechazar reto</button>
+            </form>
+        <?php endif; ?>
+
+        <?php if ($m['status'] == 'pending' && $iAmChallenger): ?>
+            <div class="rk-card">
+                <p>Esperando a que <?= $this->escapeHtml($other) ?> responda. Le avisaremos por correo.</p>
+                <form method="post" onsubmit="return confirm('¿Cancelar este reto?');">
+                    <input type="hidden" name="do" value="cancel">
+                    <button type="submit" class="rk-btn rk-btn-danger">Cancelar reto</button>
+                </form>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($m['status'] == 'accepted' && ! $this->started): ?>
+            <div class="rk-card">
+                <p>¡Partido confirmado! Después de jugar, cualquiera de los dos registra el resultado aquí.</p>
+                <form method="post" onsubmit="return confirm('¿Cancelar el partido? También se cancela la reserva de la cancha.');">
+                    <input type="hidden" name="do" value="cancel">
+                    <button type="submit" class="rk-btn rk-btn-danger">Cancelar partido y reserva</button>
+                </form>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($m['status'] == 'accepted' && $this->started): ?>
+            <form method="post" class="rk-card">
+                <h3>Registrar el resultado</h3>
+                <input type="hidden" name="do" value="report">
+                <div class="rk-form-field">
+                    <label>¿Quién ganó?</label>
+                    <label style="font-weight: normal;"><input type="radio" name="winner" value="<?= (int) $uid ?>" required> Gané yo</label>
+                    <label style="font-weight: normal;"><input type="radio" name="winner" value="<?= (int) ($iAmChallenger ? $m['rival_uid'] : $m['challenger_uid']) ?>"> Ganó <?= $this->escapeHtml($other) ?></label>
+                </div>
+                <div class="rk-form-field">
+                    <label for="rk-score">Marcador (primero los games del ganador)</label>
+                    <input type="text" id="rk-score" name="score" maxlength="64" required placeholder="Ej.: 6-4 3-6 10-8" autocomplete="off">
+                    <p class="rk-muted rk-small">Si el rival no se presentó, escriba W.O.</p>
+                </div>
+                <button type="submit" class="rk-btn">Registrar resultado</button>
+                <p class="rk-muted rk-small"><?= $this->escapeHtml($other) ?> deberá confirmarlo<?= $this->autoconfirmDays > 0 ? sprintf('; si no responde en %s día(s), se confirma solo', $this->autoconfirmDays) : '' ?>.</p>
+            </form>
+        <?php endif; ?>
+
+        <?php if ($m['status'] == 'reported' && $m['reported_by'] == $uid): ?>
+            <div class="rk-card">
+                <p>Usted registró el resultado. Esperando que <?= $this->escapeHtml($other) ?> lo confirme.</p>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($m['status'] == 'reported' && $m['reported_by'] != $uid): ?>
+            <div class="rk-card">
+                <h3>¿Está de acuerdo con este resultado?</h3>
+                <p><?= $this->escapeHtml($other) ?> registró: ganó <b><?= $this->escapeHtml($winnerAlias) ?></b>, <?= $this->escapeHtml($m['score']) ?>.</p>
+                <form method="post">
+                    <input type="hidden" name="do" value="confirm">
+                    <button type="submit" class="rk-btn">Sí, confirmar resultado</button>
+                </form>
+            </div>
+            <form method="post" class="rk-card">
+                <input type="hidden" name="do" value="dispute">
+                <div class="rk-form-field">
+                    <label for="rk-dispute">¿No está de acuerdo? Cuéntenos qué está mal</label>
+                    <input type="text" id="rk-dispute" name="note" maxlength="500" required minlength="5" placeholder="Ej.: el marcador fue 6-4 4-6 10-7 y gané yo">
+                </div>
+                <button type="submit" class="rk-btn rk-btn-danger">No estoy de acuerdo</button>
+                <p class="rk-muted rk-small">La administración revisará el partido y decidirá.</p>
+            </form>
+        <?php endif; ?>
+
+        <?php if ($m['status'] == 'disputed'): ?>
+            <div class="rk-card"><p>La administración está revisando este resultado.</p></div>
+        <?php endif; ?>
+
+    <?php elseif ($this->user->can('admin.user')): ?>
+        <a href="<?= $this->url('ranking/admin/match', array('mid' => $m['mid'])) ?>" class="rk-btn">Gestionar en la administración</a>
+    <?php endif; ?>
+</div>

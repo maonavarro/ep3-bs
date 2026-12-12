@@ -1,0 +1,68 @@
+<?php
+
+$this->setup(array(
+    'title' => 'Temporada del ranking',
+    'panel' => 'centered-panel',
+    'back' => array('Administración' => $this->url('backend')),
+));
+
+$season = $this->season;
+$labels = array('up' => 'Sube', 'down' => 'Baja', 'stay' => 'Se queda');
+$moving = array_filter($this->movements, function ($m) { return $m['movement'] != 'stay'; });
+
+?>
+<div class="rk">
+    <?= $this->partial('ranking/partial/nav.phtml', array('active' => 'admin', 'user' => $this->user ?? null)) ?>
+
+    <h1>Temporada</h1>
+    <p class="rk-lead">Activa: <b><?= $this->escapeHtml($season['name']) ?></b>, desde <?= $this->escapeHtml($season['date_start']) ?>.
+        Al cerrarla suben <?= (int) $this->promote ?> y bajan <?= (int) $this->relegate ?> jugadores por categoría.</p>
+
+    <?= $this->partial('ranking/partial/admin-nav.phtml', array('active' => 'season')) ?>
+
+    <h2>Así quedarían los cambios si cierra hoy</h2>
+
+    <?php if (! $moving): ?>
+        <p class="rk-muted">Con la tabla actual nadie cambia de categoría.</p>
+    <?php else: ?>
+        <div class="rk-table-wrap">
+            <table class="rk-table">
+                <thead><tr><th class="rk-name">Jugador</th><th>Puesto</th><th>Pts</th><th>De</th><th>A</th></tr></thead>
+                <tbody>
+                    <?php foreach ($moving as $m): ?>
+                        <tr class="<?= $m['movement'] == 'up' ? 'rk-zone-up' : 'rk-zone-down' ?>">
+                            <td class="rk-name"><?= $this->escapeHtml($m['alias']) ?> <span class="rk-tag <?= $m['movement'] == 'up' ? 'rk-tag-ok' : 'rk-tag-warn' ?>"><?= $labels[$m['movement']] ?></span></td>
+                            <td><?= (int) $m['rank'] ?></td>
+                            <td><?= (int) $m['points'] ?></td>
+                            <td><?= $this->escapeHtml($this->categories[$m['cid']]['name'] ?? '') ?></td>
+                            <td><?= $this->escapeHtml($this->categories[$m['new_cid']]['name'] ?? '') ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+
+    <form method="post" class="rk-card" style="margin-top: 16px;">
+        <h3>Cerrar temporada y empezar la siguiente</h3>
+        <p class="rk-muted rk-small">Se guarda la tabla final, se aplican los ascensos y descensos y los puntos vuelven a cero. Los retos abiertos pasan a la nueva temporada. No se puede deshacer.</p>
+        <div class="rk-form-field">
+            <label for="rk-season-name">Nombre de la nueva temporada</label>
+            <input type="text" id="rk-season-name" name="name" maxlength="64" required placeholder="Ej.: Temporada 2027-I">
+        </div>
+        <div class="rk-form-field">
+            <label style="font-weight: normal;"><input type="checkbox" name="confirm" required> Entiendo que esto cierra la <?= $this->escapeHtml($season['name']) ?></label>
+        </div>
+        <button type="submit" class="rk-btn rk-btn-danger">Cerrar temporada</button>
+    </form>
+
+    <?php if (count($this->seasons) > 1): ?>
+        <h2>Temporadas anteriores</h2>
+        <?php foreach ($this->seasons as $s): ?>
+            <?php if ($s['status'] == 'closed'): ?>
+                <p><a href="<?= $this->url('ranking', array(), array('query' => array('temporada' => $s['seid']))) ?>"><?= $this->escapeHtml($s['name']) ?></a>
+                    <span class="rk-muted rk-small"><?= $this->escapeHtml($s['date_start']) ?> a <?= $this->escapeHtml($s['date_end']) ?></span></p>
+            <?php endif; ?>
+        <?php endforeach; ?>
+    <?php endif; ?>
+</div>

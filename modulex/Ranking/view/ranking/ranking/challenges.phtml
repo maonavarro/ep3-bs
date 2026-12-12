@@ -1,0 +1,49 @@
+<?php
+
+$this->setup(array(
+    'title' => 'Mis retos',
+    'panel' => 'centered-panel',
+    'back' => true,
+));
+
+$uid = $this->user->need('uid');
+$labels = array('answer' => 'Responder', 'report' => 'Registrar resultado', 'confirm' => 'Confirmar resultado');
+
+?>
+<div class="rk">
+    <?= $this->partial('ranking/partial/nav.phtml', array('active' => 'challenges', 'user' => $this->user, 'pendingActions' => count($this->groups['todo']))) ?>
+
+    <h1>Mis retos</h1>
+
+    <?php if (! ($this->me && $this->me['status'] == 'active')): ?>
+        <div class="rk-card">
+            <p>Para retar a otros jugadores primero únase al ranking.</p>
+            <a href="<?= $this->url('ranking/profile') ?>" class="rk-btn">Unirme al ranking</a>
+        </div>
+    <?php else: ?>
+        <p class="rk-lead">Para retar a alguien, búsquelo en la <a href="<?= $this->url('ranking') ?>">tabla del ranking</a> y toque <b>Retar</b>.</p>
+    <?php endif; ?>
+
+    <h2>Necesitan su acción</h2>
+    <?php if (! $this->groups['todo']): ?><p class="rk-muted">Nada pendiente por ahora.</p><?php endif; ?>
+    <?php foreach ($this->groups['todo'] as $match): ?>
+        <?php $action = $this->ranking->getNextActionFor($match, $uid); ?>
+        <?= $this->partial('ranking/partial/match-line.phtml', array('match' => $match, 'uid' => $uid, 'primary' => true,
+            'link' => $this->url('ranking/challenge', array('mid' => $match['mid'])), 'linkLabel' => $labels[$action] ?? 'Ver')) ?>
+    <?php endforeach; ?>
+
+    <h2>En curso</h2>
+    <?php if (! $this->groups['waiting']): ?><p class="rk-muted">No tiene retos en curso.</p><?php endif; ?>
+    <?php foreach ($this->groups['waiting'] as $match): ?>
+        <?= $this->partial('ranking/partial/match-line.phtml', array('match' => $match, 'uid' => $uid,
+            'link' => $this->url('ranking/challenge', array('mid' => $match['mid'])))) ?>
+    <?php endforeach; ?>
+
+    <?php if ($this->groups['history']): ?>
+        <h2>Historial</h2>
+        <?php foreach ($this->groups['history'] as $match): ?>
+            <?= $this->partial('ranking/partial/match-line.phtml', array('match' => $match, 'uid' => $uid,
+                'link' => $match['type'] == 'challenge' ? $this->url('ranking/challenge', array('mid' => $match['mid'])) : null)) ?>
+        <?php endforeach; ?>
+    <?php endif; ?>
+</div>

@@ -1,0 +1,139 @@
+<?php
+
+$this->setup(array(
+    'title' => 'Ranking',
+    'panel' => 'centered-panel',
+    'back' => true,
+));
+
+$me = $this->me;
+$isPlayer = $me && $me['status'] == 'active';
+$season = $this->season;
+$closed = $season['status'] == 'closed';
+$categories = $this->categories;
+$categoryCount = count($categories);
+$categoryIndex = 0;
+
+?>
+<div class="rk">
+    <?= $this->partial('ranking/partial/nav.phtml', array('active' => 'index', 'user' => $this->user, 'pendingActions' => $this->pendingActions)) ?>
+
+    <div class="rk-spread">
+        <div>
+            <h1>Ranking</h1>
+            <p class="rk-lead"><?= $this->escapeHtml($season['name']) ?><?= $closed ? ' (cerrada)' : '' ?> &middot;
+                <?= (int) $this->pointsWin ?> puntos por victoria, <?= (int) $this->pointsLoss ?> por jugar</p>
+        </div>
+
+        <?php if (count($this->seasons) > 1): ?>
+            <form method="get" action="<?= $this->url('ranking') ?>" class="rk-row">
+                <label for="rk-season" class="rk-muted rk-small">Temporada</label>
+                <select id="rk-season" name="temporada" onchange="this.form.submit()" class="rk-small">
+                    <?php foreach ($this->seasons as $s): ?>
+                        <option value="<?= (int) $s['seid'] ?>"<?= $s['seid'] == $season['seid'] ? ' selected' : '' ?>>
+                            <?= $this->escapeHtml($s['name']) ?><?= $s['status'] == 'closed' ? ' (cerrada)' : '' ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+                <noscript><button type="submit" class="rk-btn rk-btn-small">Ver</button></noscript>
+            </form>
+        <?php endif; ?>
+    </div>
+
+    <?php if (! $isPlayer): ?>
+        <div class="rk-card">
+            <h3>¿Quiere aparecer en el ranking?</h3>
+            <p class="rk-muted">Únase, rete a otros jugadores de su nivel y suba de categoría. Solo se muestra su nombre, nunca su correo ni su teléfono.</p>
+            <a href="<?= $this->url('ranking/profile') ?>" class="rk-btn">Unirme al ranking</a>
+        </div>
+    <?php elseif ($this->pendingActions): ?>
+        <div class="rk-card">
+            <div class="rk-spread">
+                <span><b>Tiene <?= (int) $this->pendingActions ?> reto(s) esperando su respuesta.</b></span>
+                <a href="<?= $this->url('ranking/challenges') ?>" class="rk-btn rk-btn-small">Ver mis retos</a>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($categoryCount > 1): ?>
+        <div class="rk-pills">
+            <?php foreach ($categories as $category): ?>
+                <a href="#categoria-<?= (int) $category['cid'] ?>" class="rk-chip"><?= $this->escapeHtml($category['name']) ?></a>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+
+    <?php foreach ($categories as $cid => $category): ?>
+        <?php
+            $rows = $this->standings[$cid] ?? array();
+            $anyPlayed = array_sum(array_column($rows, 'played')) > 0;
+        ?>
+        <h2 id="categoria-<?= (int) $cid ?>"><?= $this->escapeHtml($category['name']) ?>
+            <?php if ($category['description']): ?><span class="rk-muted rk-small">&middot; <?= $this->escapeHtml($category['description']) ?></span><?php endif; ?>
+        </h2>
+
+        <?php if (! $rows): ?>
+            <p class="rk-muted rk-small">Todavía no hay jugadores en esta categoría.</p>
+        <?php else: ?>
+            <div class="rk-table-wrap">
+                <table class="rk-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th class="rk-name">Jugador</th>
+                            <th title="Puntos">Pts</th>
+                            <th title="Partidos jugados">PJ</th>
+                            <th title="Partidos ganados">PG</th>
+                            <th title="Partidos perdidos" class="rk-hide-sm">PP</th>
+                            <th title="Diferencia de sets" class="rk-hide-sm">Sets</th>
+                            <th class="rk-hide-sm">Últimos</th>
+                            <?php if (! $closed && $isPlayer): ?><th aria-label="Retar"></th><?php endif; ?>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($rows as $row): ?>
+                            <?php
+                                $classes = array();
+                                if ($me && $row['uid'] == $me['uid']) { $classes[] = 'rk-me'; }
+
+                                $movement = ($closed || $anyPlayed) ? ($this->movements[$row['uid']] ?? 'stay') : 'stay';
+
+                                if ($movement == 'up') { $classes[] = 'rk-zone-up'; }
+                                if ($movement == 'down') { $classes[] = 'rk-zone-down'; }
+
+                                $setDiff = $row['sets_won'] - $row['sets_lost'];
+                            ?>
+                            <tr class="<?= implode(' ', $classes) ?>">
+                                <td class="rk-pos"><?= (int) $row['rank'] ?></td>
+                                <td class="rk-name">
+                                    <a href="<?= $this->url('ranking/player', array('uid' => $row['uid'])) ?>"><?= $this->escapeHtml($row['alias']) ?></a>
+                                    <?php if ($movement == 'up'): ?><span class="rk-small" title="Zona de ascenso" style="color:#27AE60;">&#9650;</span><?php endif; ?>
+                                    <?php if ($movement == 'down'): ?><span class="rk-small" title="Zona de descenso" style="color:#E67E22;">&#9660;</span><?php endif; ?>
+                                </td>
+                                <td><b><?= (int) $row['points'] ?></b></td>
+                                <td><?= (int) $row['played'] ?></td>
+                                <td><?= (int) $row['won'] ?></td>
+                                <td class="rk-hide-sm"><?= (int) $row['lost'] ?></td>
+                                <td class="rk-hide-sm"><?= $setDiff > 0 ? '+' . $setDiff : $setDiff ?></td>
+                                <td class="rk-hide-sm rk-form"><?php foreach ($row['form'] as $result): ?><span class="<?= $result ?>" title="<?= $result == 'G' ? 'Ganó' : 'Perdió' ?>"><?= $result ?></span><?php endforeach; ?></td>
+                                <?php if (! $closed && $isPlayer): ?>
+                                    <td>
+                                        <?php if (isset($this->challengeable[$row['uid']])): ?>
+                                            <a href="<?= $this->url('ranking/challenge-new', array('uid' => $row['uid'])) ?>" class="rk-btn rk-btn-small">Retar</a>
+                                        <?php endif; ?>
+                                    </td>
+                                <?php endif; ?>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    <?php endforeach; ?>
+
+    <div class="rk-legend">
+        <span><i style="background:#27AE60"></i><?= $closed ? 'Ascendió' : 'Zona de ascenso' ?></span>
+        <span><i style="background:#E67E22"></i><?= $closed ? 'Descendió' : 'Zona de descenso' ?></span>
+        <span>Pts: puntos &middot; PJ: jugados &middot; PG: ganados</span>
+    </div>
+</div>

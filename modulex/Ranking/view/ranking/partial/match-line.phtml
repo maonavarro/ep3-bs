@@ -1,0 +1,48 @@
+<?php
+/* One match as a compact card line. Expects: match, uid (point of view, optional) */
+
+use Ranking\Service\RankingService;
+
+$m = $this->match;
+$uid = $this->uid ?? null;
+
+$statusClass = array(
+    'confirmed' => 'rk-tag-ok', 'pending' => 'rk-tag-warn', 'reported' => 'rk-tag-warn', 'disputed' => 'rk-tag-bad',
+    'rejected' => 'rk-tag-bad', 'cancelled' => '', 'expired' => '', 'annulled' => '', 'accepted' => 'rk-tag-ok',
+);
+
+$result = '';
+
+if ($m['winner_uid'] && in_array($m['status'], array('confirmed', 'reported', 'disputed'))) {
+    $winnerAlias = $m['winner_uid'] == $m['challenger_uid'] ? $m['challenger_alias'] : $m['rival_alias'];
+
+    if ($uid && in_array($uid, array($m['challenger_uid'], $m['rival_uid']))) {
+        $result = ($m['winner_uid'] == $uid ? 'Ganó' : 'Perdió') . ' ' . $m['score'];
+    } else {
+        $result = 'Ganó ' . $winnerAlias . ' ' . $m['score'];
+    }
+}
+
+$date = $m['date'] ? $this->dateFormat(new DateTime($m['date']), IntlDateFormatter::MEDIUM) : '';
+
+?>
+<div class="rk-card">
+    <div class="rk-spread">
+        <div>
+            <div class="rk-vs">
+                <?= $this->escapeHtml($m['challenger_alias']) ?> <span class="rk-muted">vs.</span> <?= $this->escapeHtml($m['rival_alias']) ?>
+            </div>
+            <div class="rk-muted rk-small">
+                <?= $date ?><?= $m['time_start'] ? ', ' . substr($m['time_start'], 0, 5) : '' ?><?= $m['square_name'] ? ' &middot; ' . $this->escapeHtml($this->option('subject.square.type') . ' ' . $m['square_name']) : '' ?>
+                <?= $m['type'] == 'admin' ? ' &middot; registrado por la administración' : '' ?>
+            </div>
+            <?php if ($result): ?><div class="rk-small"><b><?= $this->escapeHtml($result) ?></b></div><?php endif; ?>
+        </div>
+        <div class="rk-row">
+            <span class="rk-tag <?= $statusClass[$m['status']] ?? '' ?>"><?= RankingService::getStatusLabel($m['status']) ?></span>
+            <?php if (! empty($this->link)): ?>
+                <a href="<?= $this->link ?>" class="rk-btn rk-btn-small<?= empty($this->primary) ? ' rk-btn-light' : '' ?>"><?= $this->escapeHtml($this->linkLabel ?? 'Ver') ?></a>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>

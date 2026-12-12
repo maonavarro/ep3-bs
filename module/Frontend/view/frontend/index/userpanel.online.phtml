@@ -20,6 +20,12 @@
 
         <?php endif; ?>
 
+        <?php if (class_exists('Ranking\Module', false)): ?>
+            <td>
+                <a href="<?= $this->url('ranking') ?>" class="default-button"><span class="symbolic symbolic-stats"><?= $this->t('Ranking') ?></span></a>
+            </td>
+        <?php endif; ?>
+
         <td>
             <a href="<?= $this->url('user/bookings') ?>" class="default-button" data-tooltip="<?= $this->userLastBookings($this->user) ?>"><span class="symbolic symbolic-booking"><?= $this->t('My bookings') ?></span></a>
         </td>

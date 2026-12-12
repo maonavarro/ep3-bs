@@ -1,0 +1,44 @@
+<?php
+
+use Ranking\Service\RankingService;
+
+$this->setup(array(
+    'title' => 'Partidos del ranking',
+    'panel' => 'centered-panel',
+    'back' => array('Administración' => $this->url('backend')),
+));
+
+$filters = array('' => 'Todos', 'disputed' => 'En disputa', 'reported' => 'Por confirmar', 'accepted' => 'Reservados',
+    'pending' => 'Esperando respuesta', 'confirmed' => 'Confirmados', 'annulled' => 'Anulados');
+
+?>
+<div class="rk">
+    <?= $this->partial('ranking/partial/nav.phtml', array('active' => 'admin', 'user' => $this->user ?? null)) ?>
+
+    <h1>Partidos del ranking</h1>
+
+    <?= $this->partial('ranking/partial/admin-nav.phtml', array('active' => 'matches')) ?>
+
+    <div class="rk-pills">
+        <?php foreach ($filters as $key => $label): ?>
+            <a href="<?= $this->url('ranking/admin/matches', array(), $key ? array('query' => array('estado' => $key)) : array()) ?>"
+               class="rk-chip<?= (string) $this->status === (string) $key ? ' rk-chip-active' : '' ?>"><?= $label ?></a>
+        <?php endforeach; ?>
+    </div>
+
+    <?php if ($this->disputed): ?>
+        <h2>En disputa: necesitan su decisión</h2>
+        <?php foreach ($this->disputed as $match): ?>
+            <?= $this->partial('ranking/partial/match-line.phtml', array('match' => $match, 'primary' => true,
+                'link' => $this->url('ranking/admin/match', array('mid' => $match['mid'])), 'linkLabel' => 'Decidir')) ?>
+        <?php endforeach; ?>
+        <h2>Todos los partidos</h2>
+    <?php endif; ?>
+
+    <?php if (! $this->matches): ?><p class="rk-muted">No hay partidos.</p><?php endif; ?>
+
+    <?php foreach ($this->matches as $match): ?>
+        <?= $this->partial('ranking/partial/match-line.phtml', array('match' => $match,
+            'link' => $this->url('ranking/admin/match', array('mid' => $match['mid'])), 'linkLabel' => 'Gestionar')) ?>
+    <?php endforeach; ?>
+</div>
