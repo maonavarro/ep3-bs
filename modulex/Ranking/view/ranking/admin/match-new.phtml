@@ -1,7 +1,7 @@
 <?php
 
 $this->setup(array(
-    'title' => 'Registrar partido',
+    'title' => 'Ajuste manual de resultado',
     'panel' => 'centered-panel',
     'back' => array('Administración' => $this->url('backend')),
 ));
@@ -20,8 +20,8 @@ $options = function () {
 <div class="rk">
     <?= $this->partial('ranking/partial/nav.phtml', array('active' => 'admin', 'user' => $this->user ?? null)) ?>
 
-    <h1>Registrar partido</h1>
-    <p class="rk-lead">Para partidos jugados fuera de un reto, por ejemplo en una jornada del club. Cuenta de inmediato para el ranking.</p>
+    <h1>Ajuste manual de resultado</h1>
+    <p class="rk-lead">Los jugadores solo pueden registrar resultados de retos aceptados con la cancha reservada. Use esta opción solo para casos excepcionales, por ejemplo un partido de una jornada oficial del club. Cuenta de inmediato para el ranking y queda marcado como <b>ajuste manual</b>, con su motivo, a la vista de todos.</p>
 
     <?= $this->partial('ranking/partial/admin-nav.phtml', array('active' => 'match-new')) ?>
 
@@ -51,6 +51,10 @@ $options = function () {
                 <input type="date" id="rk-date" name="date" value="<?= date('Y-m-d') ?>">
             </div>
         </div>
-        <button type="submit" class="rk-btn">Registrar partido</button>
+        <div class="rk-form-field">
+            <label for="rk-reason">Motivo del ajuste (obligatorio)</label>
+            <input type="text" id="rk-reason" name="reason" required minlength="5" maxlength="400" placeholder="Ej.: final del torneo interno de noviembre">
+        </div>
+        <button type="submit" class="rk-btn">Registrar ajuste manual</button>
     </form>
 </div>

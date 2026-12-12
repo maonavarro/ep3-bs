@@ -158,6 +158,7 @@ class RankingController extends AbstractActionController
                 'availability' => $post['availability'] ?? '',
                 'about' => $post['about'] ?? '',
                 'notifications' => empty($post['notifications']) ? 0 : 1,
+                'share_phone' => empty($post['share_phone']) ? 0 : 1,
             ));
 
             $this->flashMessenger()->addSuccessMessage($me && $me['status'] == 'active'
@@ -173,6 +174,7 @@ class RankingController extends AbstractActionController
             'categories' => $ranking->getCategories(false),
             'enabledCategories' => $ranking->getCategories(),
             'entryCategory' => $ranking->getCategory($ranking->getEntryCategoryId()),
+            'phone' => (string) $user->getMeta('phone'),
         );
     }
 
@@ -259,12 +261,36 @@ class RankingController extends AbstractActionController
         $ranking = $this->ranking();
         $challengeService = $this->challenges();
 
-        $blocker = $challengeService->getChallengeBlocker($user, $rivalUid);
+        /* Rescheduling: a new proposal that replaces an open challenge with the same player */
+        $replacesMid = (int) ($this->params()->fromPost('reprogramar') ?: $this->params()->fromQuery('reprogramar'));
+        $replaced = null;
+
+        if ($replacesMid) {
+            $replaced = $ranking->getMatch($replacesMid);
+            $uid = $user->need('uid');
+
+            if (! $replaced || ! in_array($rivalUid, array($replaced['challenger_uid'], $replaced['rival_uid']))
+                || ! in_array($uid, array($replaced['challenger_uid'], $replaced['rival_uid']))) {
+                throw new RuntimeException('Este reto no es suyo.');
+            }
+
+            $cancelBlocker = $challengeService->getCancelBlocker($user, $replaced);
+
+            if ($cancelBlocker) {
+                $this->flashMessenger()->addErrorMessage($cancelBlocker);
+
+                return $this->redirect()->toRoute('ranking/challenge', array('mid' => $replacesMid));
+            }
+        }
+
+        $blocker = $challengeService->getChallengeBlocker($user, $rivalUid, $replacesMid ?: null);
 
         if ($blocker) {
             $this->flashMessenger()->addErrorMessage($blocker);
 
-            return $this->redirect()->toRoute('ranking');
+            return $replacesMid
+                ? $this->redirect()->toRoute('ranking/challenge', array('mid' => $replacesMid))
+                : $this->redirect()->toRoute('ranking');
         }
 
         $rival = $ranking->getPlayer($rivalUid);
@@ -281,6 +307,18 @@ class RankingController extends AbstractActionController
             'duration' => '',
             'message' => '',
         );
+
+        if ($replaced) {
+            $values['reason'] = '';
+
+            if (isset($squares[$replaced['sid']])) {
+                $values['sid'] = $replaced['sid'];
+            }
+
+            if ($replaced['date'] && $replaced['date'] >= (new DateTime())->format('Y-m-d')) {
+                $values['date'] = $replaced['date'];
+            }
+        }
 
         if ($this->getRequest()->isPost()) {
             $values = array_merge($values, array_intersect_key($this->params()->fromPost(), $values));
@@ -300,16 +338,26 @@ class RankingController extends AbstractActionController
                     throw new RuntimeException('El partido debe terminar el mismo día.');
                 }
 
-                $mid = $challengeService->create($user, $rivalUid, $values['sid'], $values['date'],
-                    $start->format('H:i'), $end->format('H:i') == '00:00' ? '24:00' : $end->format('H:i'), $values['message']);
+                $timeEnd = $end->format('H:i') == '00:00' ? '24:00' : $end->format('H:i');
 
-                $this->flashMessenger()->addSuccessMessage(sprintf('Reto enviado a %s. Le avisaremos por correo cuando responda.', $rival['alias']));
+                if ($replaced) {
+                    $mid = $challengeService->reschedule($user, $replacesMid, $values['sid'], $values['date'],
+                        $start->format('H:i'), $timeEnd, $values['reason']);
+
+                    $this->flashMessenger()->addSuccessMessage(sprintf('Nuevo horario enviado a %s. El horario anterior quedó cancelado; le avisaremos cuando responda.', $rival['alias']));
+                } else {
+                    $mid = $challengeService->create($user, $rivalUid, $values['sid'], $values['date'],
+                        $start->format('H:i'), $timeEnd, $values['message']);
+
+                    $this->flashMessenger()->addSuccessMessage(sprintf('Reto enviado a %s y cancha apartada a su nombre. Le avisaremos por correo cuando responda.', $rival['alias']));
+                }
 
                 return $this->redirect()->toRoute('ranking/challenge', array('mid' => $mid));
             } catch (RuntimeException $e) {
                 $this->flashMessenger()->addErrorMessage($e->getMessage());
 
-                return $this->redirect()->toRoute('ranking/challenge-new', array('uid' => $rivalUid), array('query' => $values));
+                return $this->redirect()->toRoute('ranking/challenge-new', array('uid' => $rivalUid),
+                    array('query' => $values + ($replaced ? array('reprogramar' => $replacesMid) : array())));
             }
         }
 
@@ -340,6 +388,8 @@ class RankingController extends AbstractActionController
             'squares' => $squareInfo,
             'values' => $values,
             'minDate' => (new DateTime())->format('Y-m-d'),
+            'replaced' => $replaced,
+            'replacedSlot' => $replaced ? $challengeService->describeSlot($replaced, false) : null,
         );
     }
 
@@ -437,16 +487,26 @@ class RankingController extends AbstractActionController
                 switch ($action) {
                     case 'accept':
                         $challengeService->accept($user, $mid);
-                        $this->flashMessenger()->addSuccessMessage('¡Reto aceptado! La cancha quedó reservada. Aparece en el calendario y en "Mis reservas" del retador.');
+                        $this->flashMessenger()->addSuccessMessage('¡Reto aceptado! La cancha quedó reservada. Aparece en el calendario y en "Mis reservas" de quien retó.');
                         break;
                     case 'reject':
                         $challengeService->reject($user, $mid, $this->params()->fromPost('note'));
                         $this->flashMessenger()->addSuccessMessage('Reto rechazado. Le avisamos al retador.');
                         break;
                     case 'cancel':
-                        $challengeService->cancel($user, $mid);
-                        $this->flashMessenger()->addSuccessMessage('Reto cancelado.');
+                        $challengeService->cancel($user, $mid, $this->params()->fromPost('reason'));
+                        $this->flashMessenger()->addSuccessMessage('Reto cancelado. Le avisamos a su rival' . ($match['bid'] ? ' y la cancha quedó libre.' : '.'));
                         break;
+                    case 'seen':
+                        $challengeService->markSeen($user, $mid);
+
+                        $back = (string) $this->params()->fromPost('back');
+
+                        if ($back && $back[0] == '/' && substr($back, 0, 2) != '//') {
+                            return $this->redirect()->toUrl($back);
+                        }
+
+                        return $this->redirect()->toRoute('ranking/challenges');
                     case 'report':
                         $challengeService->report($user, $mid, (int) $this->params()->fromPost('winner'), $this->params()->fromPost('score'));
                         $this->flashMessenger()->addSuccessMessage('Resultado registrado. Ahora su rival debe confirmarlo.');
@@ -469,6 +529,10 @@ class RankingController extends AbstractActionController
             return $this->redirect()->toRoute('ranking/challenge', array('mid' => $mid));
         }
 
+        if ($isPlayer && $match['status'] == 'cancelled') {
+            $challengeService->markSeen($user, $mid);
+        }
+
         return array(
             'user' => $user,
             'match' => $match,
@@ -477,6 +541,13 @@ class RankingController extends AbstractActionController
             'started' => $ranking->hasStarted($match),
             'slot' => $challengeService->describeSlot($match, false),
             'autoconfirmDays' => $ranking->getSettingInt('ranking.challenge.autoconfirm-days'),
+            'answerHours' => $ranking->getSettingInt('ranking.challenge.answer-hours'),
+            'canCancel' => $isPlayer && ! $challengeService->getCancelBlocker($user, $match),
+            'sharedPhone' => $isPlayer ? $challengeService->getSharedPhone($match, $uid) : null,
+            'meSharing' => $isPlayer && ($me = $ranking->getPlayer($uid)) && $me['share_phone'],
+            'replacedMatch' => $match['replaces_mid'] ? $ranking->getMatch($match['replaces_mid']) : null,
+            'replacedBy' => $match['status'] == 'cancelled'
+                ? $ranking->queryOne('SELECT mid FROM bs_rank_matches WHERE replaces_mid = ?', array($mid)) : null,
         );
     }
 

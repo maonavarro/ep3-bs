@@ -16,7 +16,7 @@ use Zend\Db\Adapter\Adapter;
 class RankingService
 {
 
-    const SCHEMA_VERSION = '1';
+    const SCHEMA_VERSION = '2';
 
     /* Match statuses */
     const STATUS_PENDING = 'pending';       // Challenge sent, waiting for the rival
@@ -40,6 +40,7 @@ class RankingService
         'ranking.challenge.range' => '1',
         'ranking.challenge.max-open' => '3',
         'ranking.challenge.autoconfirm-days' => '3',
+        'ranking.challenge.answer-hours' => '3',
     );
 
     protected $db;
@@ -123,6 +124,34 @@ class RankingService
         foreach (explode(';', $schema) as $statement) {
             if (trim($statement)) {
                 $this->execute($statement);
+            }
+        }
+
+        /* Columns added after version 1 (tables created by an older version are upgraded in place) */
+
+        $added = array(
+            'bs_rank_players' => array(
+                'share_phone' => 'tinyint(1) NOT NULL DEFAULT 0 AFTER `notifications`',
+            ),
+            'bs_rank_matches' => array(
+                'cancelled_by' => 'int(10) unsigned DEFAULT NULL AFTER `note`',
+                'cancel_reason' => 'varchar(500) NOT NULL DEFAULT \'\' AFTER `cancelled_by`',
+                'cancel_seen' => 'tinyint(1) NOT NULL DEFAULT 0 AFTER `cancel_reason`',
+                'replaces_mid' => 'int(10) unsigned DEFAULT NULL AFTER `cancel_seen`',
+            ),
+        );
+
+        foreach ($added as $table => $columns) {
+            $existing = array();
+
+            foreach ($this->query(sprintf('SHOW COLUMNS FROM `%s`', $table)) as $column) {
+                $existing[] = $column['Field'];
+            }
+
+            foreach ($columns as $column => $definition) {
+                if (! in_array($column, $existing)) {
+                    $this->execute(sprintf('ALTER TABLE `%s` ADD COLUMN `%s` %s', $table, $column, $definition));
+                }
             }
         }
 
@@ -268,7 +297,7 @@ class RankingService
      */
     public function savePlayer($uid, array $data)
     {
-        $allowed = array('cid', 'status', 'hand', 'level_note', 'availability', 'about', 'notifications');
+        $allowed = array('cid', 'status', 'hand', 'level_note', 'availability', 'about', 'notifications', 'share_phone');
         $data = array_intersect_key($data, array_flip($allowed));
 
         foreach (array('hand' => 16, 'level_note' => 64, 'availability' => 255, 'about' => 500) as $key => $length) {
@@ -438,6 +467,44 @@ class RankingService
     }
 
     /**
+     * Short public label of a player in the ranking, e.g. "Ranking #3 categoría B" (position in the active season and category).
+     * Only uses what the ranking table already shows.
+     */
+    public function getPublicRankLabel($uid, $compact = false)
+    {
+        $player = $this->getPlayer($uid);
+
+        if (! ($player && $player['cid'])) {
+            return $compact ? '' : 'Ranking';
+        }
+
+        $category = $this->getCategory($player['cid']);
+        $name = $category ? $category['name'] : '';
+        $short = preg_match('/\(([^)]+)\)\s*$/', $name, $m) ? $m[1] : $name;
+
+        $rank = null;
+        $season = $this->getActiveSeason();
+
+        if ($season) {
+            $standings = $this->getStandings($season['seid']);
+
+            foreach ($standings[$player['cid']] ?? array() as $row) {
+                if ($row['uid'] == $uid) {
+                    $rank = $row['rank'];
+                    break;
+                }
+            }
+        }
+
+        if ($compact) {
+            /* Fits a calendar cell: "#3A" */
+            return ($rank ? '#' . $rank : '') . mb_substr($short, 0, 3);
+        }
+
+        return trim('Ranking' . ($rank ? ' #' . $rank : '') . ($short !== '' ? ' categoría ' . $short : ''));
+    }
+
+    /**
      * Closes the active season, saves the final table, applies promotions and relegations
      * and starts a new season.
      */
@@ -529,6 +596,30 @@ class RankingService
         }
 
         return $this->query($this->matchSelect . ' ORDER BY m.mid DESC LIMIT ' . (int) $limit);
+    }
+
+    /**
+     * Challenges cancelled by the rival that this player has not acknowledged yet (for the in-app notice).
+     */
+    public function getUnseenCancellationsFor($uid)
+    {
+        $this->maintain();
+
+        return $this->query($this->matchSelect . ' WHERE m.status = \'cancelled\' AND m.cancel_seen = 0
+            AND m.cancelled_by IS NOT NULL AND m.cancelled_by <> ? AND (m.challenger_uid = ? OR m.rival_uid = ?)
+            ORDER BY m.updated DESC LIMIT 10', array($uid, $uid, $uid));
+    }
+
+    public function markCancellationSeen($mid, $uid)
+    {
+        $this->execute('UPDATE bs_rank_matches SET cancel_seen = 1
+            WHERE mid = ? AND status = \'cancelled\' AND cancelled_by <> ? AND (challenger_uid = ? OR rival_uid = ?)',
+            array($mid, $uid, $uid, $uid));
+    }
+
+    public static function isOpenStatus($status)
+    {
+        return in_array($status, array(self::STATUS_PENDING, self::STATUS_ACCEPTED, self::STATUS_REPORTED, self::STATUS_DISPUTED));
     }
 
     public function countOpenMatchesOfPlayer($uid)
@@ -667,14 +758,26 @@ class RankingService
 
         $this->maintained = true;
 
-        $this->execute('UPDATE bs_rank_matches SET status = \'expired\', updated = ?
-            WHERE status = \'pending\' AND date IS NOT NULL AND TIMESTAMP(date, time_start) < ?',
-            array($this->now(), $this->now()));
-
+        /* Challenges whose booking was cancelled in the calendar are cancelled too */
         $this->execute('UPDATE bs_rank_matches m JOIN bs_bookings b ON b.bid = m.bid
             SET m.status = \'cancelled\', m.updated = ?, m.note = \'La reserva fue cancelada en el calendario\'
-            WHERE m.status = \'accepted\' AND b.status = \'cancelled\'',
+            WHERE m.status IN (\'pending\', \'accepted\') AND b.status = \'cancelled\'',
             array($this->now()));
+
+        /* Unanswered challenges expire N hours before the match (or at its start if sent later than that) */
+        $hours = $this->getSettingInt('ranking.challenge.answer-hours');
+        $deadline = (new DateTime())->modify('+' . $hours . ' hours')->format('Y-m-d H:i:s');
+
+        $this->execute('UPDATE bs_rank_matches SET status = \'expired\', updated = ?,
+            note = \'Vencido: el rival no respondió a tiempo. La cancha quedó libre.\'
+            WHERE status = \'pending\' AND date IS NOT NULL AND (TIMESTAMP(date, time_start) < ?
+                OR (TIMESTAMP(date, time_start) < ? AND created < TIMESTAMP(date, time_start) - INTERVAL ? HOUR))',
+            array($this->now(), $this->now(), $deadline, $hours));
+
+        /* The court held for an expired challenge is freed */
+        $this->execute('UPDATE bs_bookings b JOIN bs_rank_matches m ON m.bid = b.bid
+            SET b.status = \'cancelled\'
+            WHERE m.status = \'expired\' AND b.status <> \'cancelled\'');
 
         $days = $this->getSettingInt('ranking.challenge.autoconfirm-days');
 
