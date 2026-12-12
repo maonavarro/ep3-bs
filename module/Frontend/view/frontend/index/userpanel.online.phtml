@@ -22,7 +22,7 @@
 
         <?php if (class_exists('Ranking\Module', false)): ?>
             <td>
-                <a href="<?= $this->url('ranking') ?>" class="default-button"><span class="symbolic symbolic-stats"><?= $this->t('Ranking') ?></span></a>
+                <a href="<?= $this->url('ranking') ?>" class="default-button"><span class="symbolic symbolic-stats"><?= $this->t('Ranking') ?><?= $this->rankingNotice()->badge() ?></span></a>
             </td>
         <?php endif; ?>
 
