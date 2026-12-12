@@ -13,8 +13,17 @@ $this->setup(array(
 <div class="rk">
     <?= $this->partial('ranking/partial/nav.phtml', array('active' => 'challenges', 'user' => $this->user)) ?>
 
-    <h1>Retar a <?= $this->escapeHtml($rival['alias']) ?></h1>
-    <p class="rk-lead">Elija cancha, día y un horario libre. Si <?= $this->escapeHtml($rival['alias']) ?> acepta, la cancha queda reservada a su nombre.</p>
+    <?php if ($this->replaced): ?>
+        <h1>Proponer otro horario a <?= $this->escapeHtml($rival['alias']) ?></h1>
+        <div class="rk-card rk-small">
+            <p style="margin-top: 0;"><b>Horario actual:</b> <?= $this->escapeHtml(ucfirst($this->replacedSlot)) ?><?= $this->replaced['square_name'] ? ', ' . $this->escapeHtml($this->replaced['square_name']) : '' ?></p>
+            <p style="margin-bottom: 0;">Al enviar la nueva propuesta, el horario actual se cancela<?= $this->replaced['status'] == 'accepted' ? ' y su reserva queda libre' : '' ?>.
+                <?= $this->escapeHtml($rival['alias']) ?> deberá aceptar el nuevo horario; si acepta, la cancha queda reservada a su nombre. No se pierden puntos.</p>
+        </div>
+    <?php else: ?>
+        <h1>Retar a <?= $this->escapeHtml($rival['alias']) ?></h1>
+        <p class="rk-lead">Elija cancha, día y un horario libre. Si <?= $this->escapeHtml($rival['alias']) ?> acepta, la cancha queda reservada a su nombre.</p>
+    <?php endif; ?>
 
     <?php if ($rival['availability']): ?>
         <p class="rk-small"><b>Suele poder jugar:</b> <?= $this->escapeHtml($rival['availability']) ?></p>
@@ -48,15 +57,28 @@ $this->setup(array(
             <input type="hidden" name="time" id="rk-time" value="<?= $this->escapeHtmlAttr($v['time']) ?>">
         </div>
 
-        <div class="rk-form-field">
-            <label for="rk-message">Mensaje para su rival (opcional)</label>
-            <textarea id="rk-message" name="message" maxlength="500" placeholder="Ej.: ¿Le sirve este horario? Llevo pelotas nuevas."><?= $this->escapeHtml($v['message']) ?></textarea>
-        </div>
+        <?php if ($this->replaced): ?>
+            <input type="hidden" name="reprogramar" value="<?= (int) $this->replaced['mid'] ?>">
+            <div class="rk-form-field">
+                <label for="rk-reason">Motivo del cambio (opcional)</label>
+                <input type="text" id="rk-reason" name="reason" maxlength="400" value="<?= $this->escapeHtmlAttr($v['reason'] ?? '') ?>" placeholder="Ej.: me salió una reunión a esa hora">
+            </div>
 
-        <div class="rk-row">
-            <button type="submit" class="rk-btn" id="rk-submit">Enviar reto</button>
-            <a href="<?= $this->url('ranking') ?>" class="rk-btn rk-btn-light">Volver</a>
-        </div>
+            <div class="rk-row">
+                <button type="submit" class="rk-btn" id="rk-submit">Enviar nuevo horario</button>
+                <a href="<?= $this->url('ranking/challenge', array('mid' => $this->replaced['mid'])) ?>" class="rk-btn rk-btn-light">Volver</a>
+            </div>
+        <?php else: ?>
+            <div class="rk-form-field">
+                <label for="rk-message">Mensaje para su rival (opcional)</label>
+                <textarea id="rk-message" name="message" maxlength="500" placeholder="Ej.: ¿Le sirve este horario? Llevo pelotas nuevas."><?= $this->escapeHtml($v['message']) ?></textarea>
+            </div>
+
+            <div class="rk-row">
+                <button type="submit" class="rk-btn" id="rk-submit">Enviar reto</button>
+                <a href="<?= $this->url('ranking') ?>" class="rk-btn rk-btn-light">Volver</a>
+            </div>
+        <?php endif; ?>
     </form>
 </div>
 

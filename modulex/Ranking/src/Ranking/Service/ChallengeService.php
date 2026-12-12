@@ -64,7 +64,7 @@ class ChallengeService
     /**
      * Why this user cannot challenge that player, or null if allowed.
      */
-    public function getChallengeBlocker(User $user, $rivalUid)
+    public function getChallengeBlocker(User $user, $rivalUid, $replacesMid = null)
     {
         $me = $this->ranking->getPlayer($user->need('uid'));
         $rival = $this->ranking->getPlayer($rivalUid);
@@ -90,17 +90,21 @@ class ChallengeService
                 : sprintf('Solo puede retar a jugadores de su categoría o hasta %s categoría(s) de distancia.', $range);
         }
 
-        if ($this->ranking->getOpenMatchBetween($me['uid'], $rival['uid'])) {
+        /* When rescheduling, the challenge being replaced does not count: it is cancelled when the new one is sent */
+        $replaced = $replacesMid ? $this->ranking->getOpenMatchBetween($me['uid'], $rival['uid']) : null;
+        $replacing = $replaced && $replaced['mid'] == $replacesMid ? 1 : 0;
+
+        if ($this->ranking->getOpenMatchBetween($me['uid'], $rival['uid']) && ! $replacing) {
             return 'Ya tiene un reto abierto con este jugador.';
         }
 
         $maxOpen = $this->ranking->getSettingInt('ranking.challenge.max-open');
 
-        if ($maxOpen > 0 && $this->ranking->countOpenMatchesOfPlayer($me['uid']) >= $maxOpen) {
+        if ($maxOpen > 0 && $this->ranking->countOpenMatchesOfPlayer($me['uid']) - $replacing >= $maxOpen) {
             return sprintf('Ya tiene %s retos abiertos. Termine alguno antes de crear otro.', $maxOpen);
         }
 
-        if ($maxOpen > 0 && $this->ranking->countOpenMatchesOfPlayer($rival['uid']) >= $maxOpen) {
+        if ($maxOpen > 0 && $this->ranking->countOpenMatchesOfPlayer($rival['uid']) - $replacing >= $maxOpen) {
             return 'Este jugador ya tiene muchos retos abiertos. Inténtelo más adelante.';
         }
 
@@ -153,9 +157,9 @@ class ChallengeService
      * Challenge flow
      * ------------------------------------------------------------------------------------- */
 
-    public function create(User $challenger, $rivalUid, $sid, $date, $timeStart, $timeEnd, $message)
+    public function create(User $challenger, $rivalUid, $sid, $date, $timeStart, $timeEnd, $message, $replacesMid = null)
     {
-        $blocker = $this->getChallengeBlocker($challenger, $rivalUid);
+        $blocker = $this->getChallengeBlocker($challenger, $rivalUid, $replacesMid);
 
         if ($blocker) {
             throw new RuntimeException($blocker);
@@ -179,11 +183,17 @@ class ChallengeService
             'time_start' => $timeStart . ':00',
             'time_end' => $timeEnd . ':00',
             'message' => mb_substr(trim(strip_tags((string) $message)), 0, 500),
+            'replaces_mid' => $replacesMid ? (int) $replacesMid : null,
             'created' => $this->ranking->now(),
             'updated' => $this->ranking->now(),
         ));
 
         $match = $this->ranking->getMatch($mid);
+
+        if ($replacesMid) {
+            /* reschedule() announces it, once the old challenge is cancelled */
+            return $mid;
+        }
 
         $this->notify($rival['uid'], 'Nuevo reto de ' . $match['challenger_alias'],
             sprintf("%s le ha retado a un partido del ranking.\r\n\r\n%s%s\r\n\r\nPara aceptarlo o rechazarlo entre a:\r\n%s",
@@ -253,43 +263,174 @@ class ChallengeService
                 $note ? "\r\nMotivo: " . $note : '', $this->link()));
     }
 
-    public function cancel(User $user, $mid)
+    /**
+     * Whether this user may cancel (or reschedule) the challenge now, or why not.
+     *
+     * @return string|null
+     */
+    public function getCancelBlocker(User $user, array $match)
+    {
+        $uid = $user->need('uid');
+
+        if (! in_array($uid, array($match['challenger_uid'], $match['rival_uid']))) {
+            return 'Este reto no es suyo.';
+        }
+
+        if ($match['status'] == RankingService::STATUS_PENDING) {
+            return null;
+        }
+
+        if ($match['status'] == RankingService::STATUS_ACCEPTED) {
+            return $this->ranking->hasStarted($match)
+                ? 'El partido ya empezó. Registre el resultado o, si no se jugó, avise a la administración.'
+                : null;
+        }
+
+        return 'Este reto ya no se puede cancelar ni reprogramar.';
+    }
+
+    /**
+     * Cancels a challenge that has not been played: frees the court and tells the rival (mail and in-app notice).
+     * Cancelling never takes points from anybody.
+     */
+    public function cancel(User $user, $mid, $reason = '', $replacedBy = null)
     {
         $match = $this->needMatch($mid);
         $uid = $user->need('uid');
 
-        $isPlayer = in_array($uid, array($match['challenger_uid'], $match['rival_uid']));
+        $blocker = $this->getCancelBlocker($user, $match);
 
-        if (! $isPlayer) {
-            throw new RuntimeException('Este reto no es suyo.');
+        if ($blocker) {
+            throw new RuntimeException($blocker);
         }
 
-        if ($match['status'] == RankingService::STATUS_PENDING) {
-            if ($match['challenger_uid'] != $uid) {
-                throw new RuntimeException('Para no jugar este reto, recházelo.');
-            }
-        } else if ($match['status'] == RankingService::STATUS_ACCEPTED) {
-            if ($this->ranking->hasStarted($match)) {
-                throw new RuntimeException('El partido ya empezó. Registre el resultado o, si no se jugó, avise a la administración.');
-            }
+        $reason = mb_substr(trim(strip_tags((string) $reason)), 0, 400);
 
+        if (! $replacedBy && mb_strlen($reason) < 3) {
+            throw new RuntimeException('Cuéntele a su rival por qué cancela el reto.');
+        }
+
+        $hadBooking = $match['status'] == RankingService::STATUS_ACCEPTED && $match['bid'];
+
+        if ($match['status'] == RankingService::STATUS_ACCEPTED) {
             $this->cancelBooking($match);
-        } else {
-            throw new RuntimeException('Este reto ya no se puede cancelar.');
         }
+
+        $note = ($replacedBy ? 'Reprogramado por ' : 'Cancelado por ') . $user->need('alias') . ($reason ? ': ' . $reason : '');
 
         $this->ranking->update('bs_rank_matches', array(
             'status' => RankingService::STATUS_CANCELLED,
-            'note' => 'Cancelado por ' . $user->need('alias'),
+            'note' => mb_substr($note, 0, 500),
+            'cancelled_by' => $uid,
+            'cancel_reason' => $reason,
+            /* A reschedule is announced by the new challenge itself */
+            'cancel_seen' => $replacedBy ? 1 : 0,
             'updated' => $this->ranking->now(),
         ), 'mid', $mid);
 
+        if ($replacedBy) {
+            return;
+        }
+
         $otherUid = $uid == $match['challenger_uid'] ? $match['rival_uid'] : $match['challenger_uid'];
 
-        $this->notify($otherUid, 'Reto cancelado',
-            sprintf("%s canceló el reto del %s.%s",
+        $this->notify($otherUid, $user->need('alias') . ' canceló el reto',
+            sprintf("%s canceló el reto del %s.\r\nMotivo: %s%s\r\n\r\nNo se pierden puntos. Si quieren jugar otro día, pueden proponer un nuevo reto desde el ranking:\r\n%s",
+                $user->need('alias'), $this->describeSlot($match, false), $reason,
+                $hadBooking ? "\r\nLa reserva de la cancha se canceló y la cancha quedó libre." : '',
+                $this->link()));
+    }
+
+    /**
+     * Proposes a new court and time for a challenge that has not been played. The new proposal is a new challenge
+     * the other player has to accept; the old one is cancelled and its court freed.
+     */
+    public function reschedule(User $user, $mid, $sid, $date, $timeStart, $timeEnd, $reason)
+    {
+        $match = $this->needMatch($mid);
+        $uid = $user->need('uid');
+
+        $blocker = $this->getCancelBlocker($user, $match);
+
+        if ($blocker) {
+            throw new RuntimeException($blocker);
+        }
+
+        $otherUid = $uid == $match['challenger_uid'] ? $match['rival_uid'] : $match['challenger_uid'];
+        $reason = mb_substr(trim(strip_tags((string) $reason)), 0, 400);
+
+        if ($match['date'] == $date && substr($match['time_start'], 0, 5) == $timeStart && $match['sid'] == $sid) {
+            throw new RuntimeException('Elija una fecha, hora o cancha distinta a la actual.');
+        }
+
+        $newMid = $this->create($user, $otherUid, $sid, $date, $timeStart, $timeEnd,
+            $reason ? 'Propuesta de nuevo horario. Motivo: ' . $reason : 'Propuesta de nuevo horario.', $mid);
+
+        $this->cancel($user, $mid, $reason, $newMid);
+
+        $new = $this->ranking->getMatch($newMid);
+
+        $this->notify($otherUid, $user->need('alias') . ' propone un nuevo horario',
+            sprintf("%s quiere cambiar la fecha de su reto del %s.%s\r\n\r\nNueva propuesta:\r\n%s\r\n\r\nEl horario anterior quedó cancelado%s. Para aceptar o rechazar la nueva propuesta entre a:\r\n%s",
                 $user->need('alias'), $this->describeSlot($match, false),
-                $match['status'] == RankingService::STATUS_ACCEPTED ? "\r\nLa reserva de la cancha también se canceló." : ''));
+                $reason ? "\r\nMotivo: " . $reason : '',
+                $this->describeSlot($new),
+                $match['status'] == RankingService::STATUS_ACCEPTED && $match['bid'] ? ' y su cancha se liberó' : '',
+                $this->link($newMid)));
+
+        return $newMid;
+    }
+
+    public function markSeen(User $user, $mid)
+    {
+        $this->ranking->markCancellationSeen($mid, $user->need('uid'));
+    }
+
+    /**
+     * The phone of the other player of a challenge, only if that player chose to share it and the challenge is open.
+     *
+     * @return array(phone, whatsapp link)|null
+     */
+    public function getSharedPhone(array $match, $forUid)
+    {
+        if (! RankingService::isOpenStatus($match['status'])) {
+            return null;
+        }
+
+        if (! in_array($forUid, array($match['challenger_uid'], $match['rival_uid']))) {
+            return null;
+        }
+
+        $otherUid = $forUid == $match['challenger_uid'] ? $match['rival_uid'] : $match['challenger_uid'];
+        $other = $this->ranking->getPlayer($otherUid);
+
+        if (! ($other && $other['share_phone'])) {
+            return null;
+        }
+
+        try {
+            $phone = trim((string) $this->userManager->get($otherUid)->getMeta('phone'));
+        } catch (RuntimeException $e) {
+            return null;
+        }
+
+        $digits = preg_replace('/\D+/', '', $phone);
+
+        if (strlen($digits) < 7) {
+            return null;
+        }
+
+        /* Colombian mobile numbers are usually written without the country code */
+        if (strlen($digits) == 10 && $digits[0] == '3') {
+            $digits = '57' . $digits;
+        }
+
+        $text = sprintf('Hola, le escribo por nuestro reto del ranking (%s).', $this->describeSlot($match, false));
+
+        return array(
+            'phone' => $phone,
+            'whatsapp' => 'https://wa.me/' . $digits . '?text=' . rawurlencode($text),
+        );
     }
 
     public function report(User $user, $mid, $winnerUid, $score)

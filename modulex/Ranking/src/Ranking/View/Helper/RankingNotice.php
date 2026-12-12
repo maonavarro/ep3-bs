@@ -17,6 +17,7 @@ class RankingNotice extends AbstractHelper
     protected $serviceLocator;
     protected $loaded = false;
     protected $matches = array();
+    protected $cancellations = array();
     protected $uid;
 
     public function __construct(ServiceLocatorInterface $serviceLocator)
@@ -64,9 +65,12 @@ class RankingNotice extends AbstractHelper
                     $this->matches[] = array('match' => $match, 'action' => $action);
                 }
             }
+
+            $this->cancellations = $ranking->getUnseenCancellationsFor($this->uid);
         } catch (Exception $e) {
             /* The notice must never break a page */
             $this->matches = array();
+            $this->cancellations = array();
         }
 
         return $this->matches;
@@ -74,7 +78,7 @@ class RankingNotice extends AbstractHelper
 
     public function count()
     {
-        return count($this->load());
+        return count($this->load()) + count($this->cancellations);
     }
 
     /**
@@ -97,17 +101,54 @@ class RankingNotice extends AbstractHelper
     public function banner()
     {
         $items = $this->load();
-
-        if (! $items) {
-            return '';
-        }
+        $cancellations = $this->cancellations;
 
         $view = $this->getView();
         $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
 
         /* Not on the challenge pages themselves, they already show the actions */
         if (preg_match('#/ranking/(reto|retos)(/|$)#', $path)) {
+            $items = array();
+        }
+
+        if (preg_match('#/ranking/reto(/|$)#', $path)) {
+            $cancellations = array();
+        }
+
+        if (! ($items || $cancellations)) {
             return '';
+        }
+
+        $html = '';
+
+        if ($cancellations) {
+            $html .= '<div class="rk-notice">';
+
+            foreach (array_slice($cancellations, 0, 3) as $m) {
+                $url = $view->url('ranking/challenge', array('mid' => $m['mid']));
+                $by = $m['cancelled_by'] == $m['challenger_uid'] ? $m['challenger_alias'] : $m['rival_alias'];
+
+                $html .= '<div class="rk-notice-item rk-notice-cancel">';
+                $html .= '<div class="rk-notice-text"><b>' . $view->escapeHtml($by) . ' canceló el reto</b>';
+                $html .= '<br><span>' . $view->escapeHtml(ucfirst($this->when($m)))
+                    . ($m['bid'] ? ' &middot; la cancha quedó libre' : '') . '</span>';
+
+                if ($m['cancel_reason']) {
+                    $html .= '<br><span class="rk-notice-msg">Motivo: &laquo;' . $view->escapeHtml($m['cancel_reason']) . '&raquo;</span>';
+                }
+
+                $html .= '</div><div class="rk-notice-actions">';
+                $html .= '<form method="post" action="' . $url . '"><input type="hidden" name="do" value="seen">'
+                    . '<input type="hidden" name="back" value="' . $view->escapeHtmlAttr($_SERVER['REQUEST_URI'] ?? '') . '">'
+                    . '<button type="submit" class="rk-notice-btn">Entendido</button></form>';
+                $html .= '</div></div>';
+            }
+
+            $html .= '</div>';
+        }
+
+        if (! $items) {
+            return $html . $this->assets();
         }
 
         $challenges = array_filter($items, function ($item) { return $item['action'] == 'answer'; });
@@ -115,21 +156,17 @@ class RankingNotice extends AbstractHelper
 
         $key = 'rk-later-' . implode('-', array_map(function ($item) { return $item['match']['mid'] . $item['match']['status']; }, $items));
 
-        $html = '<div class="rk-notice" id="rk-notice" data-key="' . $view->escapeHtmlAttr($key) . '">';
+        $html .= '<div class="rk-notice" id="rk-notice" data-key="' . $view->escapeHtmlAttr($key) . '">';
 
         foreach (array_slice($challenges, 0, 3) as $item) {
             $m = $item['match'];
             $url = $view->url('ranking/challenge', array('mid' => $m['mid']));
 
-            $when = '';
-
-            if ($m['date']) {
-                $formatter = new \IntlDateFormatter('es_CO', \IntlDateFormatter::FULL, \IntlDateFormatter::NONE, null, null, "EEEE d 'de' MMMM");
-                $when = $formatter->format(new \DateTime($m['date'])) . ', ' . substr($m['time_start'], 0, 5);
-            }
+            $when = $this->when($m);
 
             $html .= '<div class="rk-notice-item">';
-            $html .= '<div class="rk-notice-text"><b>' . $view->escapeHtml($m['challenger_alias']) . ' le retó a un partido</b>';
+            $html .= '<div class="rk-notice-text"><b>' . $view->escapeHtml($m['challenger_alias'])
+                . ($m['replaces_mid'] ? ' propone un nuevo horario para su reto' : ' le retó a un partido') . '</b>';
             $html .= '<br><span>' . $view->escapeHtml(ucfirst($when))
                 . ($m['square_name'] ? ' &middot; ' . $view->escapeHtml($view->option('subject.square.type') . ' ' . $m['square_name']) : '') . '</span>';
 
@@ -163,7 +200,23 @@ class RankingNotice extends AbstractHelper
 
         $html .= '</div>';
 
-        $html .= <<<'HTML'
+        return $html . $this->assets();
+    }
+
+    protected function when(array $m)
+    {
+        if (! $m['date']) {
+            return '';
+        }
+
+        $formatter = new \IntlDateFormatter('es_CO', \IntlDateFormatter::FULL, \IntlDateFormatter::NONE, null, null, "EEEE d 'de' MMMM");
+
+        return $formatter->format(new \DateTime($m['date'])) . ', ' . substr($m['time_start'], 0, 5);
+    }
+
+    protected function assets()
+    {
+        return <<<'HTML'
 <style>
     .rk-notice { max-width: 820px; margin: 0 auto 14px; text-align: left; }
     .rk-notice-item { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between;
@@ -171,6 +224,7 @@ class RankingNotice extends AbstractHelper
         border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; box-shadow: var(--shadow, 0 2px 8px rgba(0,0,0,0.06)); color: var(--text, #1C2420); }
     .rk-notice-text span { color: var(--muted, #5F6B64); font-size: 0.92em; }
     .rk-notice-msg { font-style: italic; }
+    .rk-notice-cancel { border-color: #C0392B; border-left-color: #C0392B; }
     .rk-notice-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .rk-notice-actions form { margin: 0; display: inline; }
     .rk-notice-btn { display: inline-block; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--brand, #1F6B4A); background: var(--brand, #1F6B4A);
@@ -194,8 +248,6 @@ class RankingNotice extends AbstractHelper
 })();
 </script>
 HTML;
-
-        return $html;
     }
 
 }

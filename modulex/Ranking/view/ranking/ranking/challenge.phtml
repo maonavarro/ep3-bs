@@ -7,6 +7,8 @@ $uid = $this->user->need('uid');
 $iAmChallenger = $m['challenger_uid'] == $uid;
 $iAmRival = $m['rival_uid'] == $uid;
 $other = $iAmChallenger ? $m['rival_alias'] : $m['challenger_alias'];
+$otherUid = $iAmChallenger ? $m['rival_uid'] : $m['challenger_uid'];
+$rescheduleUrl = $this->url('ranking/challenge-new', array('uid' => $otherUid), array('query' => array('reprogramar' => $m['mid'])));
 $winnerAlias = $m['winner_uid'] == $m['challenger_uid'] ? $m['challenger_alias'] : $m['rival_alias'];
 
 $this->setup(array(
@@ -41,7 +43,34 @@ $this->setup(array(
         <?php if ($m['note']): ?>
             <p class="rk-muted"><b>Nota:</b> <?= $this->escapeHtml($m['note']) ?></p>
         <?php endif; ?>
+        <?php if ($this->replacedMatch): ?>
+            <p class="rk-muted rk-small">Este reto es un nuevo horario del
+                <a href="<?= $this->url('ranking/challenge', array('mid' => $this->replacedMatch['mid'])) ?>">reto anterior</a>, que quedó cancelado.</p>
+        <?php endif; ?>
+        <?php if ($this->replacedBy): ?>
+            <p><a href="<?= $this->url('ranking/challenge', array('mid' => $this->replacedBy['mid'])) ?>" class="rk-btn rk-btn-light">Ver el nuevo horario propuesto</a></p>
+        <?php endif; ?>
+        <p class="rk-muted rk-small" style="margin-bottom: 0;">Cancelar o reprogramar un reto no quita puntos a nadie.</p>
     </div>
+
+    <?php if ($this->isPlayer && RankingService::isOpenStatus($m['status'])): ?>
+        <div class="rk-card rk-contact">
+            <?php if ($this->sharedPhone): ?>
+                <p><b>Celular de <?= $this->escapeHtml($other) ?>:</b>
+                    <a href="tel:<?= $this->escapeHtmlAttr(preg_replace('/[^\d+]/', '', $this->sharedPhone['phone'])) ?>"><?= $this->escapeHtml($this->sharedPhone['phone']) ?></a></p>
+                <a href="<?= $this->escapeHtmlAttr($this->sharedPhone['whatsapp']) ?>" target="_blank" rel="noopener" class="rk-btn rk-btn-whatsapp">Escribir por WhatsApp</a>
+            <?php else: ?>
+                <p class="rk-muted rk-small" style="margin: 0;"><?= $this->escapeHtml($other) ?> no comparte su celular en el ranking.</p>
+            <?php endif; ?>
+            <p class="rk-muted rk-small" style="margin-bottom: 0;">
+                <?php if ($this->meSharing): ?>
+                    Usted comparte su celular con <?= $this->escapeHtml($other) ?> mientras este reto esté activo.
+                <?php else: ?>
+                    Usted no comparte su celular. Puede activarlo en su <a href="<?= $this->url('ranking/profile') ?>">perfil de jugador</a>.
+                <?php endif; ?>
+            </p>
+        </div>
+    <?php endif; ?>
 
     <?php if ($this->isPlayer): ?>
 
@@ -61,27 +90,41 @@ $this->setup(array(
                     <input type="text" id="rk-note" name="note" maxlength="500" placeholder="Ej.: ese día no puedo, ¿qué tal el sábado?">
                 </div>
                 <button type="submit" class="rk-btn rk-btn-danger">Rechazar reto</button>
+                <a href="<?= $rescheduleUrl ?>" class="rk-btn rk-btn-light">Proponer otro horario</a>
             </form>
         <?php endif; ?>
 
         <?php if ($m['status'] == 'pending' && $iAmChallenger): ?>
             <div class="rk-card">
                 <p>Esperando a que <?= $this->escapeHtml($other) ?> responda. Le avisaremos por correo.</p>
-                <form method="post" onsubmit="return confirm('¿Cancelar este reto?');">
-                    <input type="hidden" name="do" value="cancel">
-                    <button type="submit" class="rk-btn rk-btn-danger">Cancelar reto</button>
-                </form>
+                <a href="<?= $rescheduleUrl ?>" class="rk-btn rk-btn-light">Proponer otra fecha u hora</a>
             </div>
+            <form method="post" class="rk-card" id="cancelar" onsubmit="return confirm('¿Cancelar este reto?');">
+                <input type="hidden" name="do" value="cancel">
+                <div class="rk-form-field">
+                    <label for="rk-cancel-reason">¿Necesita cancelar? Cuéntele el motivo a <?= $this->escapeHtml($other) ?></label>
+                    <input type="text" id="rk-cancel-reason" name="reason" maxlength="400" required minlength="3" placeholder="Ej.: tengo un viaje de trabajo">
+                </div>
+                <button type="submit" class="rk-btn rk-btn-danger">Cancelar reto</button>
+                <p class="rk-muted rk-small">Le avisamos a su rival por correo y en su sesión.</p>
+            </form>
         <?php endif; ?>
 
         <?php if ($m['status'] == 'accepted' && ! $this->started): ?>
             <div class="rk-card">
                 <p>¡Partido confirmado! Después de jugar, cualquiera de los dos registra el resultado aquí.</p>
-                <form method="post" onsubmit="return confirm('¿Cancelar el partido? También se cancela la reserva de la cancha.');">
-                    <input type="hidden" name="do" value="cancel">
-                    <button type="submit" class="rk-btn rk-btn-danger">Cancelar partido y reserva</button>
-                </form>
+                <p class="rk-muted rk-small">Si no pueden jugar a esa hora, proponga otra: la reserva actual se cancela y la cancha queda libre.</p>
+                <a href="<?= $rescheduleUrl ?>" class="rk-btn rk-btn-light">Proponer otra fecha u hora</a>
             </div>
+            <form method="post" class="rk-card" id="cancelar" onsubmit="return confirm('¿Cancelar el partido? También se cancela la reserva de la cancha.');">
+                <input type="hidden" name="do" value="cancel">
+                <div class="rk-form-field">
+                    <label for="rk-cancel-reason">¿Necesita cancelar? Cuéntele el motivo a <?= $this->escapeHtml($other) ?></label>
+                    <input type="text" id="rk-cancel-reason" name="reason" maxlength="400" required minlength="3" placeholder="Ej.: tengo un viaje de trabajo">
+                </div>
+                <button type="submit" class="rk-btn rk-btn-danger">Cancelar partido y reserva</button>
+                <p class="rk-muted rk-small">La reserva se cancela y la cancha queda libre. Le avisamos a su rival por correo y en su sesión.</p>
+            </form>
         <?php endif; ?>
 
         <?php if ($m['status'] == 'accepted' && $this->started): ?>

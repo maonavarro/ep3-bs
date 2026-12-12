@@ -37,6 +37,7 @@ $date = $m['date'] ? $this->dateFormat(new DateTime($m['date']), IntlDateFormatt
                 <?= $m['type'] == 'admin' ? ' &middot; registrado por la administración' : '' ?>
             </div>
             <?php if ($result): ?><div class="rk-small"><b><?= $this->escapeHtml($result) ?></b></div><?php endif; ?>
+            <?php if ($m['status'] == 'cancelled' && $m['note']): ?><div class="rk-muted rk-small"><?= $this->escapeHtml($m['note']) ?></div><?php endif; ?>
         </div>
         <div class="rk-row">
             <span class="rk-tag <?= $statusClass[$m['status']] ?? '' ?>"><?= RankingService::getStatusLabel($m['status']) ?></span>

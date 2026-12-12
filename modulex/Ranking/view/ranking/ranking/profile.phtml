@@ -85,6 +85,22 @@ $value = function ($key, $default = '') use ($me) {
             </label>
         </div>
 
+        <div class="rk-form-field">
+            <label style="font-weight: normal;">
+                <input type="checkbox" name="share_phone" value="1"<?= $me && $me['share_phone'] ? ' checked' : '' ?>>
+                Compartir mi celular con mi rival mientras tengamos un reto activo (para coordinar por WhatsApp)
+            </label>
+            <p class="rk-muted rk-small">
+                Solo lo ve el otro jugador del reto, y deja de verse cuando el reto termina o se cancela.
+                <?php if ($this->phone): ?>
+                    Número de su cuenta: <?= $this->escapeHtml($this->phone) ?>.
+                <?php else: ?>
+                    Su cuenta no tiene celular registrado: agréguelo en
+                    <a href="<?= $this->url('user/settings') ?>">Mi cuenta</a>.
+                <?php endif; ?>
+            </p>
+        </div>
+
         <p class="rk-muted rk-small">Los demás jugadores solo ven su nombre, su categoría, sus resultados y lo que escriba aquí. Su correo y su teléfono no se muestran.</p>
 
         <div class="rk-row">
