@@ -11,31 +11,13 @@ $this->setup(array(
     <?= $this->partial('ranking/partial/nav.phtml', array('active' => 'admin', 'user' => $this->user ?? null)) ?>
 
     <h1>Jugadores del ranking</h1>
-    <p class="rk-lead">Ubique a cada jugador en su categoría. Los cambios se ven de inmediato en la tabla.</p>
+    <p class="rk-lead">Ubique a cada jugador en su categoría. Solo cada usuario puede unirse al ranking desde su perfil; aquí puede sacar a alguien, pero no inscribirlo.</p>
 
     <?= $this->partial('ranking/partial/admin-nav.phtml', array('active' => 'players')) ?>
 
-    <form method="post" class="rk-card">
-        <h3>Inscribir a un usuario</h3>
-        <div class="rk-grid-2">
-            <div class="rk-form-field">
-                <label for="rk-add">Correo o número de usuario</label>
-                <input type="text" id="rk-add" name="add" placeholder="correo@ejemplo.com">
-            </div>
-            <div class="rk-form-field">
-                <label for="rk-add-cid">Categoría</label>
-                <select id="rk-add-cid" name="add_cid">
-                    <?php foreach ($this->categories as $cid => $c): ?>
-                        <option value="<?= (int) $cid ?>"><?= $this->escapeHtml($c['name']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-        </div>
-        <button type="submit" class="rk-btn">Inscribir</button>
-    </form>
 
     <?php if (! $this->players): ?>
-        <p class="rk-muted">Todavía nadie se ha unido al ranking.</p>
+        <p class="rk-muted">Todavía nadie se ha unido al ranking. Cada usuario se une desde Ranking &rarr; Mi perfil.</p>
     <?php else: ?>
         <form method="post">
             <div class="rk-table-wrap">
@@ -56,7 +38,13 @@ $this->setup(array(
                                         <?php endforeach; ?>
                                     </select>
                                 </td>
-                                <td><input type="checkbox" name="players[<?= (int) $uid ?>][active]" value="1"<?= $p['status'] == 'active' ? ' checked' : '' ?>></td>
+                                <td>
+                                    <?php if ($p['status'] == 'active'): ?>
+                                        <input type="checkbox" name="players[<?= (int) $uid ?>][active]" value="1" checked>
+                                    <?php else: ?>
+                                        <span class="rk-muted rk-small">Salió</span>
+                                    <?php endif; ?>
+                                </td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
